@@ -1,0 +1,16 @@
+INFO: [SIM 2] *************** CSIM start ***************
+INFO: [SIM 4] CSIM will launch GCC as the compiler.
+   Compiling ../../../../../tests/tb_fcs_mpc.cpp in debug mode
+   Compiling ../../../../../hls/fcs_mpc.cpp in debug mode
+   Generating csim.exe
+PASS reset at rest: index 1
+PASS positive speed demand: index 2
+PASS retain 100 on exact tie: index 2
+PASS negative speed demand: index 5
+PASS retain 011 on exact tie: index 5
+PASS reset clears previous index: index 1
+PASS reset sample is processed: index 2
+PASS penalize current above 20 A: index 1
+Replay golden_replay.txt: 0 mismatches / 9601 samples
+INFO: [SIM 1] CSim done with 0 errors.
+INFO: [SIM 3] *************** CSIM finish ***************

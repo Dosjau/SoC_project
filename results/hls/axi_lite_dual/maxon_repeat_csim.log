@@ -1,0 +1,9 @@
+INFO: [SIM 2] *************** CSIM start ***************
+INFO: [SIM 4] CSIM will launch GCC as the compiler.
+   Compiling ../../../../tests/tb_fcs_mpc_axi_lite.cpp in debug mode
+   Compiling ../../../../hls/axi_lite/fcs_mpc.cpp in debug mode
+   Generating csim.exe
+PASS AXI-Lite reset, odd joint count and slot isolation
+Golden replay: 9601 rows, 38404 decisions, 0 index mismatches, 0 bitwise cost mismatches
+INFO: [SIM 1] CSim done with 0 errors.
+INFO: [SIM 3] *************** CSIM finish ***************

@@ -1,0 +1,14 @@
+set top fcs_mpc
+set sources [list hls/axi_lite/fcs_mpc.cpp]
+set testbench [list tests/tb_fcs_mpc_axi_lite.cpp]
+set source_flags {-ffp-contract=off}
+set tb_flags {-ffp-contract=off}
+set directives tests/axi_lite_directives.tcl
+set stage $env(SOC_HLS_STAGE)
+set project axi
+if {[info exists env(SOC_HLS_REPLAY)] && $env(SOC_HLS_REPLAY) ne ""} {
+    if {![file isfile $env(SOC_HLS_REPLAY)]} {
+        error "Replay file does not exist: $env(SOC_HLS_REPLAY)"
+    }
+    set tb_args [list [file normalize $env(SOC_HLS_REPLAY)] $env(SOC_HLS_REPLAY_SAMPLES)]
+}
