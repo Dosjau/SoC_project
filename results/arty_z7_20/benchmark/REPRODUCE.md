@@ -1,0 +1,106 @@
+# Arty Z7-20 Cortex-A9 benchmark
+
+The same ARM ELF replays Maxon `k=0..127` for four joints against each
+100 MHz FCS-MPC AXI-Lite bitstream. It validates one warm-up and five
+measured replays. Every replay resets all four slots to index 1 on its first
+row, and every row checks the returned indices and the exact binary32 costs.
+
+The Cortex-A9 reads its global timer at 325 MHz. On the tested Arty the
+50 MHz PS input feeds ARM PLL multiplier 26 and ARM clock divisor 2.
+The global timer ticks at half the ARM rate with prescaler 0. Check the
+clock register readbacks printed by `decode_capture.py`. All three captures
+reported ARM PLL control `0x0001a008`, ARM clock control `0x1f000200`,
+FCLK0 control `0x00200500` and global timer control `0x00000001`.
+
+- `start_to_done_ticks` runs from the timer read just before writing
+  `AP_START` through the timer read after observing `AP_DONE` in the
+  polling loop. It includes the MMIO start and polling overhead.
+- `step_ticks` runs from the timer read before the control-register idle
+  check until after reading all four indices and costs. It also includes
+  the input and reset writes. Initial parameter loading, validation and
+  writing the report buffer all happen outside these measurements.
+- Divide ticks by 325 for microseconds. The 32 kHz control period is
+  31.25 µs. JTAG transfers occur before or after the measured program.
+
+## Build the Arty bitstreams
+
+Use the Digilent Arty Z7-20 board files with Vivado 2022.1. The script
+uses the `xc7z020clg400-1` part, 100 MHz FCLK0 and the Zynq GP0 interface.
+Run from the repository root in PowerShell. Use a short ASCII temporary
+directory for the Vivado project.
+
+```powershell
+$repo = (Get-Location).Path
+$bench = Join-Path $repo 'results/arty_z7_20/benchmark'
+$vivado = 'C:/Xilinx/Vivado/2022.1/bin/vivado.bat'
+$boardRepo = 'C:/Xilinx/Vivado/2022.1/data/boards/board_files'
+$arch = 'B'
+$zip = Join-Path $repo "results/ip/fcs_mpc_arch_$($arch.ToLowerInvariant())_ip.zip"
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ('arty-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $work | Out-Null
+Expand-Archive $zip (Join-Path $work 'ip')
+Copy-Item (Join-Path $bench 'build_arty.tcl') $work
+Push-Location $work
+try {
+    & $vivado -mode batch -source build_arty.tcl -tclargs $boardRepo ip $arch
+    if ($LASTEXITCODE) { throw 'Vivado build failed' }
+} finally {
+    Pop-Location
+}
+```
+
+Use a fresh build directory for each variant and repeat with `$arch = 'C'`.
+For D, set `$arch = 'D'` and replace `$zip` with the D package from the
+[HLS export instructions](../../../README.md#export-ip-for-b-c-and-d).
+Vivado writes `overlay/fcs_arty_<arch>.bit`, the matching HWH and the
+routed reports under the build directory. Check setup and hold slack
+and confirm the AXI-Lite base address is `0x40000000` in the HWH.
+
+## Rebuild the ARM executable
+
+Run in this directory with the Vitis 2022.1 ARM bare-metal tools on PATH.
+
+```powershell
+python -B generate_vectors.py
+arm-none-eabi-gcc -mcpu=cortex-a9 -marm -O2 -Wall -Wextra -Werror -fno-unwind-tables -fno-asynchronous-unwind-tables -ffreestanding -nostdlib '-Wl,--build-id=none,-z,max-page-size=0x1000' -T ocm.ld start.S benchmark.c -o benchmark.elf
+```
+
+## Capture one architecture
+
+Copy `capture.tcl`, `benchmark.elf` and the selected Arty bitstream to a
+fresh short ASCII directory. Run from that directory with the board
+connected by JTAG. Use the Digilent serial shown by `jtag targets`.
+The tested board already had the Arty PS clock setup, ARM system mode,
+the MMU and instruction/data caches enabled, a running global timer and
+the identity mappings checked in `capture.tcl`. Start from a board with
+those settings before running the capture.
+
+```powershell
+$serial = 'replace-with-your-Digilent-JTAG-serial'
+xsdb.bat capture.tcl fcs_arty_d.bit $serial
+```
+
+The script checks the board, the live CPU mode and attributes of its
+memory mappings. It halts the two ARM cores, backs up the borrowed OCM
+window `0xffff1000..0xffffbfff`, programs PL over JTAG, and runs the
+benchmark on core 0. After the capture it restores the OCM bytes and
+processor registers and resumes the previously running cores. A successful
+capture prints `BENCH_CAPTURE_COMPLETE`.
+
+Pass the captured buffer to the decoder and use the architecture letter
+in the CSV filename.
+
+```powershell
+python -B decode_capture.py results.bin D.csv
+```
+
+## Recheck the comparison
+
+Run from this benchmark directory with the three CSV files.
+
+```powershell
+python -B compare_latency.py --b B.csv --c C.csv --d D.csv --timer-hz 325000000
+```
+
+The script revalidates the switching indices and cost bits against Maxon
+and computes the median, nearest-rank P95 and maximum for each timing.

@@ -202,6 +202,11 @@ Vivado catalog ID. Extract one ZIP per IP repository and select the intended
 repository for each Vivado build. Rebuild the PYNQ overlay for each variant
 using the steps below.
 
+The [Arty Z7-20 hardware benchmark](results/arty_z7_20/benchmark/latency_comparison.md)
+compares B, C and D at 100 MHz using the same Maxon trace and Cortex-A9 timer.
+The [measurement procedure](results/arty_z7_20/benchmark/REPRODUCE.md)
+includes the board build and data capture steps.
+
 #### Validation of the AXI-Lite D build
 
 The full test repeats the trace across four independent slots and checks each
