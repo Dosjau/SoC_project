@@ -6,6 +6,12 @@ set tb_flags {-ffp-contract=off}
 set directives tests/axi_lite_directives.tcl
 set stage $env(SOC_HLS_STAGE)
 set project axi
+if {[info exists env(SOC_HLS_ARCHITECTURE)]} {
+    switch -- $env(SOC_HLS_ARCHITECTURE) {
+        B { append source_flags { -DFCS_MPC_AXI_LITE_REPLICATED} }
+        C { append source_flags { -DFCS_MPC_AXI_LITE_SHARED} }
+    }
+}
 if {[info exists env(SOC_HLS_REPLAY)] && $env(SOC_HLS_REPLAY) ne ""} {
     if {![file isfile $env(SOC_HLS_REPLAY)]} {
         error "Replay file does not exist: $env(SOC_HLS_REPLAY)"

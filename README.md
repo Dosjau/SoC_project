@@ -177,8 +177,32 @@ before adopting the board register map.
 .\scripts\run_single_joint_csim.ps1 -AxiLite -Stage impl -GoldenCsv .\traces\maxon_repeat.csv -ReplaySamples 8
 ```
 
-The exported ZIP is under `axi/solution1/impl/ip/` in the temporary
-workspace printed by the launcher.
+#### Export IP for B, C and D
+
+Run these commands from the repository root in PowerShell with Vitis HLS
+2022.1 available. All three builds use the same four-slot AXI-Lite interface
+and testbench. B uses four simultaneous search datapaths, C uses one shared
+datapath, and D uses two datapaths that process the joints in pairs.
+
+Prebuilt Vivado IP packages are available for [B](results/ip/fcs_mpc_arch_b_ip.zip)
+and [C](results/ip/fcs_mpc_arch_c_ip.zip). Both passed C/RTL co-simulation,
+and their generated AXI-Lite register maps match D. The PYNQ overlays for
+B and C still need board testing.
+
+```powershell
+.\scripts\run_single_joint_csim.ps1 -AxiLite -Architecture B -Stage export -GoldenCsv .\traces\maxon_repeat.csv -ReplaySamples 8
+.\scripts\run_single_joint_csim.ps1 -AxiLite -Architecture C -Stage export -GoldenCsv .\traces\maxon_repeat.csv -ReplaySamples 8
+.\scripts\run_single_joint_csim.ps1 -AxiLite -Architecture D -Stage export -GoldenCsv .\traces\maxon_repeat.csv -ReplaySamples 8
+```
+
+The launcher defaults to D when `-Architecture` is omitted. After C/RTL
+co-simulation, each run writes an IP ZIP under `axi/solution1/impl/ip/`
+in the temporary workspace printed by the launcher. Each ZIP has the same
+Vivado catalog ID. Extract one ZIP per IP repository and select the intended
+repository for each Vivado build. Rebuild the PYNQ overlay for each variant
+using the steps below.
+
+#### Validation of the AXI-Lite D build
 
 The full test repeats the trace across four independent slots and checks each
 index and each cost bit pattern. The implementation run uses the first eight
@@ -246,6 +270,57 @@ and zero BRAM tiles. The packaged IP is available locally at
 
 The generated IP uses `ap_ctrl_hs` and direct ports. The PYNQ AXI/DMA
 wrapper and complete board design still need system-level integration and timing.
+
+### PYNQ-Z1 AXI-Lite integration
+
+The overlay connects the team-derived IP to Zynq PS GP0 at a 100 MHz FCLK0.
+Build it in a fresh short ASCII directory with Vivado 2022.1. Use the
+[PYNQ-Z1 board files](https://github.com/cathalmccabe/pynq-z1_board_files/tree/dea92bf484c0168a387cd652bbaed54855662cb5),
+which are linked from the
+[PYNQ board-settings documentation](https://pynq.readthedocs.io/en/latest/overlay_design_methodology/board_settings.html).
+
+```powershell
+$repo = (Get-Location).Path
+$ipZip = Join-Path $repo 'results/ip/fcs_mpc_arch_c_ip.zip'
+$work = Join-Path $env:TEMP ('pl-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $work | Out-Null
+git clone https://github.com/cathalmccabe/pynq-z1_board_files.git "$work/boards"
+git -C "$work/boards" checkout dea92bf484c0168a387cd652bbaed54855662cb5
+Expand-Archive $ipZip "$work/ip"
+Copy-Item "$repo/pynq/build_overlay.tcl" "$work/build_overlay.tcl"
+Push-Location $work
+& 'C:/Xilinx/Vivado/2022.1/bin/vivado.bat' -mode batch -source build_overlay.tcl -tclargs boards ip
+Pop-Location
+```
+
+For B, set `$ipZip` to `results/ip/fcs_mpc_arch_b_ip.zip` under the
+repository root. For D, use the ZIP from the D export. Start each overlay
+build in a fresh work directory.
+Vivado writes the matching
+`fcs_overlay.bit` and `fcs_overlay.hwh` under `$work/overlay`.
+Use them together on the PYNQ-Z1. Run the following in the board's Python
+environment with access to PYNQ MMIO.
+
+```bash
+python3 replay.py --bit fcs_overlay.bit --trace maxon_repeat.csv --joints 4 --samples 128 --output timing.csv
+```
+
+This loads the overlay, prints FCLK0 and checks byte ordering with distinct
+reset indices before replay. It checks every output index and float cost
+against the trace and records host
+write time, start-to-observed-done time, read time, and total per batch.
+The host timing includes Python and Linux scheduling. The start-to-done
+column includes polling overhead. Use `--samples 0` for the full trace.
+
+The full PYNQ-Z1 design met timing after routing in Vivado 2022.1.2 at
+100 MHz. Setup WNS was +0.424 ns and hold slack was +0.028 ns. The HWH maps
+the IP to `0x40000000` and connects both GP0 ACLK and the IP to FCLK0.
+The checked bitstream and HWH are available locally in
+`build/pynq_z1/`. The reports are in `results/pynq_z1/`.
+The generated project uses the reconstructed four-slot register layout.
+The Python replay passed desktop MMIO tests and matched the full trace
+when connected to a native C++ register emulator. Physical board replay
+and end-to-end timing are pending.
 
 ### Four-joint shared datapath (architecture C)
 

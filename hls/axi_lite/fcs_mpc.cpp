@@ -2,7 +2,7 @@
 // See fcs_mpc.h for the interface and the exactness rules.
 //
 // The team solver below evaluates each search tree level by level.
-// The AXI-Lite top schedules the solver on two parallel datapaths.
+// The AXI-Lite top schedules the same solver on one, two, or four datapaths.
 //   level 1:   8 nodes  (first switching state)
 //   level 2:  64 nodes  (first two states)
 //   level 3: 512 leaves (full sequences) + running minimum
@@ -173,6 +173,20 @@ static void run_job(JointJob job, unsigned char& index, float& cost)
     }
 }
 
+#if defined(FCS_MPC_AXI_LITE_REPLICATED)
+static void run_quad(JointJob first, JointJob second, JointJob third, JointJob fourth,
+                     unsigned char& first_index, unsigned char& second_index,
+                     unsigned char& third_index, unsigned char& fourth_index,
+                     float& first_cost, float& second_cost, float& third_cost, float& fourth_cost)
+{
+#pragma HLS INLINE off
+#pragma HLS DATAFLOW
+    run_job<0>(first, first_index, first_cost);
+    run_job<1>(second, second_index, second_cost);
+    run_job<2>(third, third_index, third_cost);
+    run_job<3>(fourth, fourth_index, fourth_cost);
+}
+#elif !defined(FCS_MPC_AXI_LITE_SHARED)
 static void run_pair(JointJob first, JointJob second, unsigned char& first_index,
                      unsigned char& second_index, float& first_cost, float& second_cost)
 {
@@ -181,6 +195,7 @@ static void run_pair(JointJob first, JointJob second, unsigned char& first_index
     run_job<0>(first, first_index, first_cost);
     run_job<1>(second, second_index, second_cost);
 }
+#endif
 
 static unsigned char initial_state(unsigned char index)
 {
@@ -215,6 +230,48 @@ void fcs_mpc(const float x[MAX_JOINTS][N_X],
 COPY_W:
     for (int i = 0; i < N_W; i++) wl[i] = w[i];
 
+#if defined(FCS_MPC_AXI_LITE_REPLICATED)
+    JointJob jobs[MAX_JOINTS] = {};
+    unsigned char indices[MAX_JOINTS];
+    float costs[MAX_JOINTS];
+#pragma HLS ARRAY_PARTITION variable=jobs complete
+#pragma HLS ARRAY_PARTITION variable=indices complete
+#pragma HLS ARRAY_PARTITION variable=costs complete
+LOAD_JOINTS:
+    for (int j = 0; j < MAX_JOINTS; ++j) {
+        if (j < n_joints) {
+            load_job(jobs[j], x[j], par[j], wl, reset ? initial_state(prev_init[j]) : prev_state[j]);
+        }
+    }
+
+    run_quad(jobs[0], jobs[1], jobs[2], jobs[3],
+             indices[0], indices[1], indices[2], indices[3],
+             costs[0], costs[1], costs[2], costs[3]);
+
+STORE_JOINTS:
+    for (int j = 0; j < MAX_JOINTS; ++j) {
+        if (j < n_joints) {
+            prev_state[j] = indices[j];
+            idx_out[j] = indices[j] + 1;
+            cost_out[j] = costs[j];
+        }
+    }
+#elif defined(FCS_MPC_AXI_LITE_SHARED)
+JOINTS:
+    for (int j = 0; j < n_joints; ++j) {
+#pragma HLS LOOP_TRIPCOUNT min=1 max=4
+#pragma HLS PIPELINE off
+        JointJob job = {};
+        load_job(job, x[j], par[j], wl, reset ? initial_state(prev_init[j]) : prev_state[j]);
+
+        unsigned char index;
+        float cost;
+        run_job<0>(job, index, cost);
+        prev_state[j] = index;
+        idx_out[j] = index + 1;
+        cost_out[j] = cost;
+    }
+#else
 JOINTS:
     for (int j = 0; j < n_joints; j += 2) {
 #pragma HLS LOOP_TRIPCOUNT min=1 max=2
@@ -240,4 +297,5 @@ JOINTS:
             cost_out[next] = second_cost;
         }
     }
+#endif
 }

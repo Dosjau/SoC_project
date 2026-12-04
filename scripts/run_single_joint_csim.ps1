@@ -6,7 +6,7 @@ param(
     [int]$ReplaySamples = 0,
     [ValidateSet('1', '4')]
     [int]$Joints = 1,
-    [ValidateSet('C', 'D')]
+    [ValidateSet('B', 'C', 'D')]
     [string]$Architecture = 'C',
     [ValidateSet('csim', 'synth', 'cosim', 'export', 'impl')]
     [string]$Stage = 'csim',
@@ -15,6 +15,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($AxiLite -and -not $PSBoundParameters.ContainsKey('Architecture')) {
+    $Architecture = 'D'
+}
+if ($Architecture -eq 'B' -and -not $AxiLite) {
+    throw 'Architecture B requires -AxiLite.'
+}
 if ($GoldenCsv -and $Joints -ne 1 -and -not $AxiLite) {
     throw 'The v1 golden CSV format represents one joint. Run replay with -Joints 1.'
 }
@@ -40,7 +46,7 @@ if ($workRootPath -match '[^\x20-\x7e]') {
 # Vivado can exceed MAX_PATH when it expands an HLS IP in a deep project tree.
 $work = Join-Path $workRootPath ('hls-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Path $work | Out-Null
-$variant = if ($AxiLite) { 'AXI-Lite' } else { "$Joints joint(s), architecture $Architecture" }
+$variant = if ($AxiLite) { "AXI-Lite, architecture $Architecture" } else { "$Joints joint(s), architecture $Architecture" }
 Write-Host "Vitis HLS workspace ($Stage, $variant): $work"
 Copy-Item -LiteralPath (Join-Path $repo 'hls') -Destination $work -Recurse
 New-Item -ItemType Directory -Path "$work/tests","$work/scripts" | Out-Null
