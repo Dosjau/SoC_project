@@ -10,10 +10,11 @@ from pathlib import Path
 HEADER = struct.Struct("<18I")
 JOINT_COUNT = struct.Struct("<I")
 ROW = struct.Struct("<7I")
+ROW_D8 = struct.Struct("<12I")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("buffer", type=Path)
 parser.add_argument("csv_file", type=Path)
-parser.add_argument("--joints", type=int, choices=range(1, 5), help="expected active joint count")
+parser.add_argument("--joints", type=int, choices=(1, 2, 3, 4, 8), help="expected active joint count")
 args = parser.parse_args()
 data = args.buffer.read_bytes()
 (
@@ -30,27 +31,29 @@ if status:
         f"indices=0x{indices:08x}/0x{expected_indices:08x}, cost=0x{cost:08x}/0x{expected_cost:08x}, "
         f"SCTLR=0x{sctlr:08x}"
     )
-offset = len(data) - count * ROW.size
-if (samples, repeats, count) != (128, 5, 640) or offset not in (HEADER.size, HEADER.size + JOINT_COUNT.size):
+is_d8 = repeats == 3
+row_format = ROW_D8 if is_d8 else ROW
+offset = len(data) - count * row_format.size
+valid_offsets = (HEADER.size + JOINT_COUNT.size,) if is_d8 else (HEADER.size, HEADER.size + JOINT_COUNT.size)
+if samples != 128 or repeats not in (3, 5) or count != samples * repeats or offset not in valid_offsets:
     raise SystemExit(f"Unexpected result layout, {samples=} {repeats=} {count=} {len(data)=}")
 has_joint_count = offset != HEADER.size
 joints = JOINT_COUNT.unpack_from(data, HEADER.size)[0] if has_joint_count else 4
-if not 1 <= joints <= 4 or (args.joints is not None and args.joints != joints):
+valid_joints = (8,) if is_d8 else (1, 2, 3, 4)
+if joints not in valid_joints or (args.joints is not None and args.joints != joints):
     raise SystemExit(f"Unexpected active joint count {joints}")
 
 with args.csv_file.open("w", encoding="ascii", newline="") as out:
     writer = csv.writer(out)
-    columns = (
-        "repeat", "trace_k", "start_to_done_ticks", "step_ticks", "packed_indices",
-        "cost_0_bits", "cost_1_bits", "cost_2_bits", "cost_3_bits",
-    )
+    index_columns = ("packed_indices", "packed_indices_high") if is_d8 else ("packed_indices",)
+    cost_columns = tuple(f"cost_{slot}_bits" for slot in range(8 if is_d8 else 4))
+    columns = ("repeat", "trace_k", "start_to_done_ticks", "step_ticks", *index_columns, *cost_columns)
     writer.writerow((*columns, "active_joints") if has_joint_count else columns)
-    for i, (start_ticks, step_ticks, indices, *costs) in enumerate(ROW.iter_unpack(data[offset:])):
+    for i, (start_ticks, step_ticks, *outputs) in enumerate(row_format.iter_unpack(data[offset:])):
         repeat, k = divmod(i, samples)
         if not 0 < start_ticks <= step_ticks:
             raise SystemExit(f"Invalid timing at repeat {repeat + 1}, k={k}: {start_ticks}/{step_ticks}")
-        record = (repeat + 1, k, start_ticks, step_ticks, f"0x{indices:08x}",
-                  *(f"0x{cost:08x}" for cost in costs))
+        record = (repeat + 1, k, start_ticks, step_ticks, *(f"0x{word:08x}" for word in outputs))
         writer.writerow((*record, joints) if has_joint_count else record)
 
 print(f"{count} measured rows, {count * joints} golden joint outputs checked")

@@ -147,3 +147,36 @@ Repeat with the B and C bitstreams and the corresponding log names.
 ```powershell
 python -B mixed_joint_vectors.py audit "$work/D.log" "$work/D.csv"
 ```
+
+## Eight-joint hybrid D8
+
+D8 reuses four parallel search datapaths for two groups of up to four.
+It uses a separate AXI-Lite IP catalog ID and an eight-slot register map.
+From the repository root, export the IP with Vitis HLS 2022.1.
+
+```powershell
+.\scripts\run_single_joint_csim.ps1 -AxiLite -Architecture D -Joints 8 -Stage export -GoldenCsv .\traces\maxon_repeat.csv -ReplaySamples 2
+```
+
+Use that export or the [published D8 package](../d8/xilinx_com_axi_lite_d8_fcs_mpc_1_0.zip)
+as `$zip` in the Arty build command above. Set `$arch = 'D8'` before
+launching Vivado.
+Check timing at 100 MHz and the `0x40000000` AXI-Lite base in the HWH.
+Build the ARM executable with the D8 register header from the extracted
+IP. Set `$driver` to the directory that contains its `xfcs_mpc_hw.h`.
+
+```powershell
+python -B generate_vectors.py
+arm-none-eabi-gcc -mcpu=cortex-a9 -marm -O2 -Wall -Wextra -Werror -fno-unwind-tables -fno-asynchronous-unwind-tables -ffreestanding -nostdlib '-Wl,--build-id=none,-z,max-page-size=0x1000' -DFCS_MPC_BENCH_D8 -I $driver -T ocm.ld start.S benchmark.c -o benchmark.elf
+```
+
+Run the capture from a fresh short ASCII directory with that executable,
+the D8 bitstream and `capture.tcl`. The D8 benchmark checks all eight
+indices and costs for the first 128 Maxon inputs. It records three
+replays after one warm-up, which fits the result buffer in OCM.
+
+```powershell
+xsdb.bat capture.tcl fcs_arty_d8.bit $serial 8
+python -B decode_capture.py results.bin D8.csv --joints 8
+python -B compare_latency.py --d8 D8.csv --timer-hz 325000000
+```

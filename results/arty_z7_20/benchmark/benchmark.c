@@ -1,11 +1,26 @@
 #include <stdint.h>
 
+#ifdef FCS_MPC_BENCH_D8
+#include "xfcs_mpc_hw.h"
+#endif
+
 enum {
     SAMPLE_COUNT = 128,
+#ifdef FCS_MPC_BENCH_D8
+    MEASURED_REPEATS = 3,
+    MAX_JOINTS = 8,
+    AP_CTRL = XFCS_MPC_CTRL_ADDR_AP_CTRL,
+    PREV_INIT = XFCS_MPC_CTRL_ADDR_PREV_INIT_BASE,
+    IDX_OUT = XFCS_MPC_CTRL_ADDR_IDX_OUT_BASE,
+    WEIGHTS = XFCS_MPC_CTRL_ADDR_W_BASE,
+    COST_OUT = XFCS_MPC_CTRL_ADDR_COST_OUT_BASE,
+    N_JOINTS = XFCS_MPC_CTRL_ADDR_N_JOINTS_DATA,
+    RESET = XFCS_MPC_CTRL_ADDR_RESET_DATA,
+    INPUTS = XFCS_MPC_CTRL_ADDR_X_BASE,
+    PARAMETERS = XFCS_MPC_CTRL_ADDR_PAR_BASE,
+#else
     MEASURED_REPEATS = 5,
     MAX_JOINTS = 4,
-    TIMEOUT_TICKS = 650000,
-    RESULT_MAGIC = 0x4d504342,
     AP_CTRL = 0x00,
     PREV_INIT = 0x10,
     IDX_OUT = 0x18,
@@ -15,6 +30,9 @@ enum {
     RESET = 0x58,
     INPUTS = 0x80,
     PARAMETERS = 0x100,
+#endif
+    TIMEOUT_TICKS = 650000,
+    RESULT_MAGIC = 0x4d504342,
     AP_START = 1u,
     AP_DONE = 2u,
     AP_IDLE = 4u
@@ -32,6 +50,9 @@ struct Row {
     uint32_t start_to_done_ticks;
     uint32_t step_ticks;
     uint32_t indices;
+#ifdef FCS_MPC_BENCH_D8
+    uint32_t indices_high;
+#endif
     uint32_t costs[MAX_JOINTS];
 };
 
@@ -59,7 +80,13 @@ struct BenchmarkLog {
 };
 
 _Static_assert(sizeof(vectors) / sizeof(*vectors) == SAMPLE_COUNT, "wrong sample count");
+#ifdef FCS_MPC_BENCH_D8
+_Static_assert(sizeof(struct Row) == 48, "D8 host row layout");
+_Static_assert(XFCS_MPC_CTRL_DEPTH_PREV_INIT == 8, "eight initial indices");
+_Static_assert(XFCS_MPC_CTRL_DEPTH_IDX_OUT == 8, "eight output indices");
+#else
 _Static_assert(sizeof(struct Row) == 28, "host row layout");
+#endif
 _Static_assert(__builtin_offsetof(struct BenchmarkLog, rows) == 76, "host header layout");
 
 __attribute__((section(".results"), used)) static volatile struct BenchmarkLog log_data;
@@ -98,7 +125,11 @@ unsigned run_benchmark(unsigned joints)
     log_data.expected_cost = 0;
     log_data.actual_cost = 0;
     log_data.active_joints = joints;
+#ifdef FCS_MPC_BENCH_D8
+    if (joints != MAX_JOINTS) {
+#else
     if (joints < 1 || joints > MAX_JOINTS) {
+#endif
         return 6;
     }
     log_data.arm_pll_ctrl = *(volatile uint32_t *)0xf8000100u;
@@ -119,6 +150,9 @@ unsigned run_benchmark(unsigned joints)
     }
 
     *reg(PREV_INIT) = 0x01010101u;
+#ifdef FCS_MPC_BENCH_D8
+    *reg(PREV_INIT + 4) = 0x01010101u;
+#endif
     *reg(N_JOINTS) = joints;
     for (unsigned i = 0; i < 5; ++i) {
         reg(WEIGHTS)[i] = weights[i];
@@ -130,12 +164,18 @@ unsigned run_benchmark(unsigned joints)
     }
     data_barrier();
 
+#ifndef FCS_MPC_BENCH_D8
     const uint32_t index_mask = UINT32_MAX >> (8 * (MAX_JOINTS - joints));
+#endif
     // The full first replay warms the instruction cache and is validated too.
     for (unsigned repeat = 0; repeat <= MEASURED_REPEATS; ++repeat) {
         for (unsigned k = 0; k < SAMPLE_COUNT; ++k) {
             const struct Vector *vector = &vectors[k];
+#ifdef FCS_MPC_BENCH_D8
+            uint32_t costs[MAX_JOINTS];
+#else
             uint32_t costs[MAX_JOINTS] = {0};
+#endif
             log_data.failed_repeat = repeat;
             log_data.failed_sample = k;
             uint32_t step_begin = timer_ticks();
@@ -157,13 +197,26 @@ unsigned run_benchmark(unsigned joints)
             }
             uint32_t done = timer_ticks();
             uint32_t indices = *reg(IDX_OUT);
+#ifdef FCS_MPC_BENCH_D8
+            uint32_t indices_high = *reg(IDX_OUT + 4);
+#endif
             for (unsigned joint = 0; joint < joints; ++joint) {
                 costs[joint] = reg(COST_OUT)[joint];
             }
             uint32_t step_end = timer_ticks();
 
+#ifdef FCS_MPC_BENCH_D8
+            uint32_t expected_indices = vector->expected_indices;
+            if (indices_high != expected_indices) {
+                log_data.failed_slot = 4;
+                log_data.expected_indices = expected_indices;
+                log_data.actual_indices = indices_high;
+                return 4;
+            }
+#else
             indices &= index_mask;
             uint32_t expected_indices = vector->expected_indices & index_mask;
+#endif
             if (indices != expected_indices) {
                 log_data.expected_indices = expected_indices;
                 log_data.actual_indices = indices;
@@ -182,6 +235,9 @@ unsigned run_benchmark(unsigned joints)
                 row->start_to_done_ticks = done - start;
                 row->step_ticks = step_end - step_begin;
                 row->indices = indices;
+#ifdef FCS_MPC_BENCH_D8
+                row->indices_high = indices_high;
+#endif
                 for (unsigned joint = 0; joint < MAX_JOINTS; ++joint) {
                     row->costs[joint] = costs[joint];
                 }

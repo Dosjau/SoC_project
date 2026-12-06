@@ -14,11 +14,16 @@ bool check_state()
     const float x[MAX_JOINTS][N_X] = {};
     const float par[MAX_JOINTS][N_PAR] = {};
     const float weights[N_W] = {};
-    const unsigned char initial[MAX_JOINTS] = {2, 5, 7, 8};
+    unsigned char initial[MAX_JOINTS];
+    unsigned char next_initial[MAX_JOINTS];
+    for (int slot = 0; slot < MAX_JOINTS; ++slot) {
+        initial[slot] = 1 + (slot + 1) % N_STATES;
+        next_initial[slot] = 1 + (slot + 2) % N_STATES;
+    }
     unsigned char indices[MAX_JOINTS] = {};
     float costs[MAX_JOINTS] = {};
 
-    fcs_mpc(x, par, weights, initial, indices, costs, 4, 1);
+    fcs_mpc(x, par, weights, initial, indices, costs, MAX_JOINTS, 1);
     for (int joint = 0; joint < MAX_JOINTS; ++joint) {
         if (indices[joint] != initial[joint] || costs[joint] != 0.0f) {
             std::cerr << "FAIL independent reset at slot " << joint << '\n';
@@ -26,18 +31,18 @@ bool check_state()
         }
     }
 
-    const unsigned char next_initial[MAX_JOINTS] = {1, 3, 6, 4};
-    fcs_mpc(x, par, weights, next_initial, indices, costs, 3, 1);
+    constexpr int partial_batch = MAX_JOINTS - 1;
+    fcs_mpc(x, par, weights, next_initial, indices, costs, partial_batch, 1);
     for (int joint = 0; joint < MAX_JOINTS; ++joint) {
-        const unsigned char expected = joint < 3 ? next_initial[joint] : initial[joint];
+        const unsigned char expected = joint < partial_batch ? next_initial[joint] : initial[joint];
         if (indices[joint] != expected || costs[joint] != 0.0f) {
-            std::cerr << "FAIL three-joint reset at slot " << joint << '\n';
+            std::cerr << "FAIL partial reset at slot " << joint << '\n';
             return false;
         }
     }
-    fcs_mpc(x, par, weights, initial, indices, costs, 4, 0);
+    fcs_mpc(x, par, weights, initial, indices, costs, MAX_JOINTS, 0);
     for (int joint = 0; joint < MAX_JOINTS; ++joint) {
-        const unsigned char expected = joint < 3 ? next_initial[joint] : initial[joint];
+        const unsigned char expected = joint < partial_batch ? next_initial[joint] : initial[joint];
         if (indices[joint] != expected || costs[joint] != 0.0f) {
             std::cerr << "FAIL persistent state at slot " << joint << '\n';
             return false;
@@ -66,7 +71,10 @@ bool replay(const char* path, int limit)
 
     std::ifstream trace(path);
     float input[MAX_JOINTS][N_X] = {};
-    unsigned char initial[MAX_JOINTS] = {1, 1, 1, 1};
+    unsigned char initial[MAX_JOINTS];
+    for (auto& index : initial) {
+        index = 1;
+    }
     unsigned char indices[MAX_JOINTS] = {};
     float costs[MAX_JOINTS] = {};
     int rows = 0, index_mismatches = 0, cost_mismatches = 0;

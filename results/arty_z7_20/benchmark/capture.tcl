@@ -37,13 +37,13 @@ proc restore_cpu {saved} {
 }
 
 proc capture {bit serial {joints 4}} {
-    if {$joints ni {1 2 3 4}} {
-        error "Active joint count must be 1 through 4"
+    if {$joints ni {1 2 3 4 8}} {
+        error "Active joint count must be 1 through 4 or 8 for D8"
     }
     set scratch 0xffff1000
     set scratch_bytes 0xb000
     set results 0xffff6000
-    set result_bytes [expr {76 + 28 * 128 * 5}]
+    set result_bytes [expr {$joints == 8 ? 76 + 48 * 128 * 3 : 76 + 28 * 128 * 5}]
     set core0 "ARM Cortex-A9 MPCore #0"
     set core1 "ARM Cortex-A9 MPCore #1"
     set resume_cores {}

@@ -18,7 +18,7 @@ def load_timings(path, golden, repeats, joints=4):
     start_to_done = []
     full_step = []
     expected_steps = list(golden)
-    index_mask = (1 << (8 * joints)) - 1
+    index_mask = (1 << (8 * min(joints, 4))) - 1
     with path.open(newline="", encoding="utf-8-sig") as file:
         for row in csv.DictReader(file):
             repeat = int(row["repeat"])
@@ -33,7 +33,9 @@ def load_timings(path, golden, repeats, joints=4):
             packed = int(row["packed_indices"], 0)
             if packed != (index * 0x01010101 & index_mask):
                 raise ValueError(f"{path.name}: switching index mismatch at repeat={repeat}, k={step}")
-            for joint in range(4):
+            if joints == 8 and int(row["packed_indices_high"], 0) != packed:
+                raise ValueError(f"{path.name}: upper switching index mismatch at repeat={repeat}, k={step}")
+            for joint in range(max(joints, 4)):
                 expected_cost = cost if joint < joints else 0
                 if int(row[f"cost_{joint}_bits"], 0) != expected_cost:
                     raise ValueError(f"{path.name}: cost mismatch at repeat={repeat}, k={step}, slot={joint}")
@@ -53,15 +55,20 @@ def main():
     for architecture in "BCD":
         parser.add_argument(f"--{architecture.lower()}", type=Path)
     parser.add_argument("--sweep-dir", type=Path, help="directory with B1.csv through D4.csv")
+    parser.add_argument("--d8", type=Path, help="eight-joint D capture with three measured replays")
     parser.add_argument("--joints", type=int, choices=range(1, 5), default=4,
                         help="active joints when comparing three individual CSVs")
     parser.add_argument("--timer-hz", type=int, required=True)
     parser.add_argument("--samples", type=int, default=128)
-    parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--repeats", type=int, help="expected replay count, defaults to 3 for D8 and 5 otherwise")
     parser.add_argument("--trace", type=Path, default=PROJECT / "traces" / "maxon_repeat.csv")
     args = parser.parse_args()
     files = [args.b, args.c, args.d]
-    if args.sweep_dir is not None:
+    if args.d8 is not None:
+        if any(files) or args.sweep_dir is not None:
+            parser.error("Use --d8 by itself for the eight-joint capture.")
+        cases = [("D8", 8, args.d8)]
+    elif args.sweep_dir is not None:
         if any(files):
             parser.error("Use --sweep-dir or the three individual CSV arguments.")
         cases = [(arch, joints, args.sweep_dir / f"{arch}{joints}.csv")
@@ -70,7 +77,8 @@ def main():
         if not all(files):
             parser.error("Provide --b, --c, and --d, or use --sweep-dir.")
         cases = [(arch, args.joints, path) for arch, path in zip("BCD", files)]
-    if min(args.timer_hz, args.samples, args.repeats) < 1:
+    repeats = args.repeats if args.repeats is not None else (3 if args.d8 is not None else 5)
+    if min(args.timer_hz, args.samples, repeats) < 1:
         parser.error("Timer frequency, sample count and repeat count must be positive.")
     to_us = 1_000_000 / args.timer_hz
     golden = {step: (index, cost) for step, _, index, cost in read_trace(args.trace, args.samples, 1)}
@@ -79,7 +87,7 @@ def main():
     print("| Architecture | Joints | Metric | Samples | Median (us) | P95 (us) | Max (us) | Over 31.25 us |")
     print("|---|---:|---|---:|---:|---:|---:|---:|")
     for architecture, joints, path in cases:
-        values = load_timings(path, golden, args.repeats, joints)
+        values = load_timings(path, golden, repeats, joints)
         for label, ticks in zip(("START to DONE", "Full step"), values):
             ticks.sort()
             count = len(ticks)

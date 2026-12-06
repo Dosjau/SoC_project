@@ -12,6 +12,10 @@ if {[info exists env(SOC_HLS_ARCHITECTURE)]} {
         C { append source_flags { -DFCS_MPC_AXI_LITE_SHARED} }
     }
 }
+if {[info exists env(SOC_HLS_JOINTS)] && $env(SOC_HLS_JOINTS) eq "8"} {
+    append source_flags { -DFCS_MPC_AXI_LITE_D8}
+    append tb_flags { -DFCS_MPC_AXI_LITE_D8}
+}
 if {[info exists env(SOC_HLS_REPLAY)] && $env(SOC_HLS_REPLAY) ne ""} {
     if {![file isfile $env(SOC_HLS_REPLAY)]} {
         error "Replay file does not exist: $env(SOC_HLS_REPLAY)"

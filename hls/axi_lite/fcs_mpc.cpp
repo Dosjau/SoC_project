@@ -149,13 +149,27 @@ static void load_job(JointJob& job, const float x[N_X], const float par[N_PAR],
                      const float weights[N_W], unsigned char previous)
 {
 #pragma HLS INLINE
+#ifdef FCS_MPC_AXI_LITE_D8
+    // The state and parameter windows have independent AXI-Lite memories.
+    for (int i = 0; i < N_PAR; ++i) {
+#pragma HLS PIPELINE II = 1
+        if (i < N_X) {
+            job.input[i] = x[i];
+        }
+        job.parameters[i] = par[i];
+    }
+#else
     for (int i = 0; i < N_X; ++i) {
         job.input[i] = x[i];
     }
     for (int i = 0; i < N_PAR; ++i) {
         job.parameters[i] = par[i];
     }
+#endif
     for (int i = 0; i < N_W; ++i) {
+#ifdef FCS_MPC_AXI_LITE_D8
+#pragma HLS UNROLL
+#endif
         job.weights[i] = weights[i];
     }
     job.previous = previous;
@@ -173,7 +187,9 @@ static void run_job(JointJob job, unsigned char& index, float& cost)
     }
 }
 
-#if defined(FCS_MPC_AXI_LITE_REPLICATED)
+#if defined(FCS_MPC_AXI_LITE_REPLICATED) || defined(FCS_MPC_AXI_LITE_D8)
+constexpr int QUAD_LANES = 4;
+
 static void run_quad(JointJob first, JointJob second, JointJob third, JointJob fourth,
                      unsigned char& first_index, unsigned char& second_index,
                      unsigned char& third_index, unsigned char& fourth_index,
@@ -227,20 +243,40 @@ void fcs_mpc(const float x[MAX_JOINTS][N_X],
     }
 
     float wl[N_W];
+#ifdef FCS_MPC_AXI_LITE_D8
+#pragma HLS ARRAY_PARTITION variable=wl complete
+#endif
 COPY_W:
     for (int i = 0; i < N_W; i++) wl[i] = w[i];
 
-#if defined(FCS_MPC_AXI_LITE_REPLICATED)
-    JointJob jobs[MAX_JOINTS] = {};
-    unsigned char indices[MAX_JOINTS];
-    float costs[MAX_JOINTS];
+#if defined(FCS_MPC_AXI_LITE_REPLICATED) || defined(FCS_MPC_AXI_LITE_D8)
+#ifdef FCS_MPC_AXI_LITE_D8
+JOINT_GROUPS:
+    for (int base = 0; base < n_joints; base += QUAD_LANES) {
+#pragma HLS LOOP_TRIPCOUNT min=1 max=2
+#pragma HLS PIPELINE off
+#else
+    constexpr int base = 0;
+#endif
+#ifdef FCS_MPC_AXI_LITE_D8
+    JointJob jobs[QUAD_LANES];
+#else
+    JointJob jobs[QUAD_LANES] = {};
+#endif
+    unsigned char indices[QUAD_LANES];
+    float costs[QUAD_LANES];
 #pragma HLS ARRAY_PARTITION variable=jobs complete
 #pragma HLS ARRAY_PARTITION variable=indices complete
 #pragma HLS ARRAY_PARTITION variable=costs complete
 LOAD_JOINTS:
-    for (int j = 0; j < MAX_JOINTS; ++j) {
+    for (int lane = 0; lane < QUAD_LANES; ++lane) {
+        const int j = base + lane;
         if (j < n_joints) {
-            load_job(jobs[j], x[j], par[j], wl, reset ? initial_state(prev_init[j]) : prev_state[j]);
+            load_job(jobs[lane], x[j], par[j], wl, reset ? initial_state(prev_init[j]) : prev_state[j]);
+#ifdef FCS_MPC_AXI_LITE_D8
+        } else {
+            jobs[lane] = JointJob{};
+#endif
         }
     }
 
@@ -249,13 +285,17 @@ LOAD_JOINTS:
              costs[0], costs[1], costs[2], costs[3]);
 
 STORE_JOINTS:
-    for (int j = 0; j < MAX_JOINTS; ++j) {
+    for (int lane = 0; lane < QUAD_LANES; ++lane) {
+        const int j = base + lane;
         if (j < n_joints) {
-            prev_state[j] = indices[j];
-            idx_out[j] = indices[j] + 1;
-            cost_out[j] = costs[j];
+            prev_state[j] = indices[lane];
+            idx_out[j] = indices[lane] + 1;
+            cost_out[j] = costs[lane];
         }
     }
+#ifdef FCS_MPC_AXI_LITE_D8
+    }
+#endif
 #elif defined(FCS_MPC_AXI_LITE_SHARED)
 JOINTS:
     for (int j = 0; j < n_joints; ++j) {

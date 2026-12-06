@@ -4,7 +4,7 @@ param(
     [switch]$AxiLite,
     [ValidateRange(0, 2147483647)]
     [int]$ReplaySamples = 0,
-    [ValidateSet('1', '4')]
+    [ValidateSet('1', '4', '8')]
     [int]$Joints = 1,
     [ValidateSet('B', 'C', 'D')]
     [string]$Architecture = 'C',
@@ -20,6 +20,9 @@ if ($AxiLite -and -not $PSBoundParameters.ContainsKey('Architecture')) {
 }
 if ($Architecture -eq 'B' -and -not $AxiLite) {
     throw 'Architecture B requires -AxiLite.'
+}
+if ($Joints -eq 8 -and (-not $AxiLite -or $Architecture -ne 'D')) {
+    throw '-Joints 8 requires the AXI-Lite architecture D.'
 }
 if ($GoldenCsv -and $Joints -ne 1 -and -not $AxiLite) {
     throw 'The v1 golden CSV format represents one joint. Run replay with -Joints 1.'

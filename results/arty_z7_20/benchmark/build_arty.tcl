@@ -1,6 +1,6 @@
 # Run in an empty, short-path build directory with Vivado 2022.1.
-if {$argc != 3 || [string tolower [lindex $argv 2]] ni {b c d}} {
-    error "Usage: vivado -mode batch -source build_arty.tcl -tclargs BOARD_REPO IP_REPO {B|C|D}"
+if {$argc != 3 || [string tolower [lindex $argv 2]] ni {b c d d8}} {
+    error "Usage: vivado -mode batch -source build_arty.tcl -tclargs BOARD_REPO IP_REPO {B|C|D|D8}"
 }
 set board_repo [file normalize [lindex $argv 0]]
 set ip_repo [file normalize [lindex $argv 1]]
@@ -21,7 +21,8 @@ foreach part [get_board_parts -quiet -latest_file_version] {
 if {[llength $parts] != 1} {
     error "Expected one Arty Z7-20 board part, found: $parts"
 }
-set bd fcs_arty_[string tolower [lindex $argv 2]]
+set architecture [string tolower [lindex $argv 2]]
+set bd fcs_arty_$architecture
 create_project v v -part xc7z020clg400-1
 set_property board_part [lindex $parts 0] [current_project]
 set_property ip_repo_paths [list $ip_repo] [current_project]
@@ -39,7 +40,8 @@ set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] $axi
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst]
 create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 locked
 set_property -dict [list CONFIG.CONST_WIDTH 1 CONFIG.CONST_VAL 1] [get_bd_cells locked]
-create_bd_cell -type ip -vlnv xilinx.com:axi_lite:fcs_mpc:1.0 fcs_mpc_0
+set ip_library [expr {$architecture eq "d8" ? "axi_lite_d8" : "axi_lite"}]
+create_bd_cell -type ip -vlnv xilinx.com:${ip_library}:fcs_mpc:1.0 fcs_mpc_0
 
 connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_GP0] [get_bd_intf_pins axi/S00_AXI]
 connect_bd_intf_net [get_bd_intf_pins axi/M00_AXI] [get_bd_intf_pins fcs_mpc_0/s_axi_CTRL]
