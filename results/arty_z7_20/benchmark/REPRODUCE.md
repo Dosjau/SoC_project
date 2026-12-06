@@ -114,3 +114,36 @@ for a new sweep.
 ```powershell
 python -B compare_latency.py --sweep-dir sweep --timer-hz 325000000
 ```
+
+## Validate four independent joint histories
+
+The functional test uses 128 frames with one Maxon window per AXI-Lite
+slot, beginning at rows 0, 1000, 2500 and 6000. It seeds the slots from
+their corresponding previous switching indices (1, 3, 7 and 6) and
+compares each slot's output index and binary32 cost against Maxon.
+After each frame, a separate step with zero weights and no reset checks
+that a tie retains each slot's most recent index with zero cost. The
+test communicates over JTAG and records functional results.
+The [published report](mixed/mixed_joint_report.md) links to the captured
+logs, decoded CSVs and input vectors for B, C and D.
+
+Generate the vectors from this benchmark directory. Copy
+`verify_mixed.tcl`, the vectors and the selected Arty bitstream to a
+short ASCII directory and run XSDB there with the initialized Arty
+connected. Set `$work` to that directory before running the commands.
+
+```powershell
+python -B mixed_joint_vectors.py generate "$work/mixed_vectors.txt"
+Copy-Item verify_mixed.tcl $work
+```
+
+```powershell
+xsdb.bat verify_mixed.tcl fcs_arty_d.bit $serial mixed_vectors.txt *> D.log
+```
+
+From the benchmark directory, audit the log and save its decoded rows.
+Repeat with the B and C bitstreams and the corresponding log names.
+
+```powershell
+python -B mixed_joint_vectors.py audit "$work/D.log" "$work/D.csv"
+```

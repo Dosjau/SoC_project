@@ -13,3 +13,6 @@ B, C and D use the same AXI-Lite register map.
 See the [one-to-four joint sweep and ARM comparison](benchmark/sweep/latency_sweep.md),
 the [original four-joint run](benchmark/latency_comparison.md) and the
 [measurement procedure](benchmark/REPRODUCE.md).
+
+The [mixed-input verification](benchmark/mixed/mixed_joint_report.md)
+checks golden outputs and independent switching history in all four slots.
