@@ -1,14 +1,15 @@
 # Arty Z7-20 Cortex-A9 benchmark
 
-The same ARM ELF replays Maxon `k=0..127` for four joints against each
-100 MHz FCS-MPC AXI-Lite bitstream. It validates one warm-up and five
-measured replays. Every replay resets all four slots to index 1 on its first
-row, and every row checks the returned indices and the exact binary32 costs.
+The same ARM ELF replays Maxon `k=0..127` against each 100 MHz FCS-MPC
+AXI-Lite bitstream. Each active joint receives the same trace. The ELF
+supports one to four active joints and validates one warm-up and five
+measured replays. Each replay resets the active slots to index 1 on its
+first row and checks all active indices and exact binary32 costs.
 
 The Cortex-A9 reads its global timer at 325 MHz. On the tested Arty the
 50 MHz PS input feeds ARM PLL multiplier 26 and ARM clock divisor 2.
 The global timer ticks at half the ARM rate with prescaler 0. Check the
-clock register readbacks printed by `decode_capture.py`. All three captures
+clock register readbacks printed by `decode_capture.py`. The published captures
 reported ARM PLL control `0x0001a008`, ARM clock control `0x1f000200`,
 FCLK0 control `0x00200500` and global timer control `0x00000001`.
 
@@ -16,7 +17,7 @@ FCLK0 control `0x00200500` and global timer control `0x00000001`.
   `AP_START` through the timer read after observing `AP_DONE` in the
   polling loop. It includes the MMIO start and polling overhead.
 - `step_ticks` runs from the timer read before the control-register idle
-  check until after reading all four indices and costs. It also includes
+  check until after reading the indices and costs for the active joints. It includes
   the input and reset writes. Initial parameter loading, validation and
   writing the report buffer all happen outside these measurements.
 - Divide ticks by 325 for microseconds. The 32 kHz control period is
@@ -77,7 +78,7 @@ those settings before running the capture.
 
 ```powershell
 $serial = 'replace-with-your-Digilent-JTAG-serial'
-xsdb.bat capture.tcl fcs_arty_d.bit $serial
+xsdb.bat capture.tcl fcs_arty_d.bit $serial 4
 ```
 
 The script checks the board, the live CPU mode and attributes of its
@@ -87,11 +88,13 @@ benchmark on core 0. After the capture it restores the OCM bytes and
 processor registers and resumes the previously running cores. A successful
 capture prints `BENCH_CAPTURE_COMPLETE`.
 
-Pass the captured buffer to the decoder and use the architecture letter
-in the CSV filename.
+The last argument is the active joint count (1–4, default 4). Run each
+architecture and count in a fresh capture directory. Pass each captured
+buffer to the decoder and name its CSV by architecture and count, such
+as `D4.csv`.
 
 ```powershell
-python -B decode_capture.py results.bin D.csv
+python -B decode_capture.py results.bin D4.csv --joints 4
 ```
 
 ## Recheck the comparison
@@ -104,3 +107,10 @@ python -B compare_latency.py --b B.csv --c C.csv --d D.csv --timer-hz 325000000
 
 The script revalidates the switching indices and cost bits against Maxon
 and computes the median, nearest-rank P95 and maximum for each timing.
+The [published sweep](sweep/latency_sweep.md) has all twelve captures
+`B1.csv` through `D4.csv`. Use the same command with the capture directory
+for a new sweep.
+
+```powershell
+python -B compare_latency.py --sweep-dir sweep --timer-hz 325000000
+```

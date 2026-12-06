@@ -3,7 +3,7 @@
 enum {
     SAMPLE_COUNT = 128,
     MEASURED_REPEATS = 5,
-    JOINTS = 4,
+    MAX_JOINTS = 4,
     TIMEOUT_TICKS = 650000,
     RESULT_MAGIC = 0x4d504342,
     AP_CTRL = 0x00,
@@ -32,7 +32,7 @@ struct Row {
     uint32_t start_to_done_ticks;
     uint32_t step_ticks;
     uint32_t indices;
-    uint32_t costs[JOINTS];
+    uint32_t costs[MAX_JOINTS];
 };
 
 struct BenchmarkLog {
@@ -54,12 +54,13 @@ struct BenchmarkLog {
     uint32_t timer_ctrl;
     uint32_t clk_621_true;
     uint32_t sctlr;
+    uint32_t active_joints;
     struct Row rows[SAMPLE_COUNT * MEASURED_REPEATS];
 };
 
 _Static_assert(sizeof(vectors) / sizeof(*vectors) == SAMPLE_COUNT, "wrong sample count");
 _Static_assert(sizeof(struct Row) == 28, "host row layout");
-_Static_assert(__builtin_offsetof(struct BenchmarkLog, rows) == 72, "host header layout");
+_Static_assert(__builtin_offsetof(struct BenchmarkLog, rows) == 76, "host header layout");
 
 __attribute__((section(".results"), used)) static volatile struct BenchmarkLog log_data;
 
@@ -82,7 +83,7 @@ static inline volatile uint32_t *reg(unsigned offset)
     return (volatile uint32_t *)(0x40000000u + offset);
 }
 
-unsigned run_benchmark(void)
+unsigned run_benchmark(unsigned joints)
 {
     log_data.magic = 0;
     log_data.status = 0;
@@ -96,6 +97,10 @@ unsigned run_benchmark(void)
     log_data.actual_indices = 0;
     log_data.expected_cost = 0;
     log_data.actual_cost = 0;
+    log_data.active_joints = joints;
+    if (joints < 1 || joints > MAX_JOINTS) {
+        return 6;
+    }
     log_data.arm_pll_ctrl = *(volatile uint32_t *)0xf8000100u;
     log_data.arm_clk_ctrl = *(volatile uint32_t *)0xf8000120u;
     log_data.fpga0_clk_ctrl = *(volatile uint32_t *)0xf8000170u;
@@ -114,29 +119,30 @@ unsigned run_benchmark(void)
     }
 
     *reg(PREV_INIT) = 0x01010101u;
-    *reg(N_JOINTS) = JOINTS;
+    *reg(N_JOINTS) = joints;
     for (unsigned i = 0; i < 5; ++i) {
         reg(WEIGHTS)[i] = weights[i];
     }
-    for (unsigned joint = 0; joint < JOINTS; ++joint) {
+    for (unsigned joint = 0; joint < joints; ++joint) {
         for (unsigned i = 0; i < 8; ++i) {
             reg(PARAMETERS)[joint * 8 + i] = parameters[i];
         }
     }
     data_barrier();
 
+    const uint32_t index_mask = UINT32_MAX >> (8 * (MAX_JOINTS - joints));
     // The full first replay warms the instruction cache and is validated too.
     for (unsigned repeat = 0; repeat <= MEASURED_REPEATS; ++repeat) {
         for (unsigned k = 0; k < SAMPLE_COUNT; ++k) {
             const struct Vector *vector = &vectors[k];
-            uint32_t costs[JOINTS];
+            uint32_t costs[MAX_JOINTS] = {0};
             log_data.failed_repeat = repeat;
             log_data.failed_sample = k;
             uint32_t step_begin = timer_ticks();
             if ((*reg(AP_CTRL) & AP_IDLE) == 0) {
                 return 2;
             }
-            for (unsigned joint = 0; joint < JOINTS; ++joint) {
+            for (unsigned joint = 0; joint < joints; ++joint) {
                 for (unsigned i = 0; i < 6; ++i) {
                     reg(INPUTS)[joint * 6 + i] = vector->input[i];
                 }
@@ -151,17 +157,19 @@ unsigned run_benchmark(void)
             }
             uint32_t done = timer_ticks();
             uint32_t indices = *reg(IDX_OUT);
-            for (unsigned joint = 0; joint < JOINTS; ++joint) {
+            for (unsigned joint = 0; joint < joints; ++joint) {
                 costs[joint] = reg(COST_OUT)[joint];
             }
             uint32_t step_end = timer_ticks();
 
-            if (indices != vector->expected_indices) {
-                log_data.expected_indices = vector->expected_indices;
+            indices &= index_mask;
+            uint32_t expected_indices = vector->expected_indices & index_mask;
+            if (indices != expected_indices) {
+                log_data.expected_indices = expected_indices;
                 log_data.actual_indices = indices;
                 return 4;
             }
-            for (unsigned joint = 0; joint < JOINTS; ++joint) {
+            for (unsigned joint = 0; joint < joints; ++joint) {
                 if (costs[joint] != vector->expected_cost) {
                     log_data.failed_slot = joint;
                     log_data.expected_cost = vector->expected_cost;
@@ -174,7 +182,7 @@ unsigned run_benchmark(void)
                 row->start_to_done_ticks = done - start;
                 row->step_ticks = step_end - step_begin;
                 row->indices = indices;
-                for (unsigned joint = 0; joint < JOINTS; ++joint) {
+                for (unsigned joint = 0; joint < MAX_JOINTS; ++joint) {
                     row->costs[joint] = costs[joint];
                 }
                 ++log_data.records_written;

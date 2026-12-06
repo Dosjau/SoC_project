@@ -10,5 +10,6 @@ B, C and D use the same AXI-Lite register map.
 | C | [Timing](c/timing_routed.rpt) | [Utilization](c/utilization_routed.rpt) | [Synthesis](c/hls/fcs_mpc_csynth.rpt) | [Co-simulation](c/hls/fcs_mpc_cosim.rpt) | [AXI-Lite](c/hls/xfcs_mpc_hw.h) |
 | D | [Timing](d/timing_routed.rpt) | [Utilization](d/utilization_routed.rpt) | [Synthesis](../hls/axi_lite_dual/fcs_mpc_csynth.rpt) | [Co-simulation](../hls/axi_lite_dual/fcs_mpc_cosim.rpt) | [AXI-Lite](../hls/axi_lite_dual/xfcs_mpc_hw.h) |
 
-See the [hardware latency comparison](benchmark/latency_comparison.md)
-and [measurement procedure](benchmark/REPRODUCE.md) for the board runs.
+See the [one-to-four joint sweep and ARM comparison](benchmark/sweep/latency_sweep.md),
+the [original four-joint run](benchmark/latency_comparison.md) and the
+[measurement procedure](benchmark/REPRODUCE.md).

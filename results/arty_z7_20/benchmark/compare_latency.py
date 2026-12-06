@@ -13,25 +13,29 @@ sys.path.insert(0, str(PROJECT / "pynq"))
 from replay import PERIOD_NS, read_trace
 
 
-def load_timings(path, golden, repeats):
+def load_timings(path, golden, repeats, joints=4):
     observed_steps = {}
     start_to_done = []
     full_step = []
     expected_steps = list(golden)
+    index_mask = (1 << (8 * joints)) - 1
     with path.open(newline="", encoding="utf-8-sig") as file:
         for row in csv.DictReader(file):
             repeat = int(row["repeat"])
             step = int(row["trace_k"])
+            if int(row.get("active_joints", 4)) != joints:
+                raise ValueError(f"{path.name}: expected {joints} active joints")
             seen = observed_steps.setdefault(repeat, [])
             if len(seen) == len(expected_steps) or step != expected_steps[len(seen)]:
                 raise ValueError(f"{path.name}: unexpected row order at repeat={repeat}, k={step}")
             seen.append(step)
             index, cost = golden[step]
             packed = int(row["packed_indices"], 0)
-            if packed != index * 0x01010101:
+            if packed != (index * 0x01010101 & index_mask):
                 raise ValueError(f"{path.name}: switching index mismatch at repeat={repeat}, k={step}")
             for joint in range(4):
-                if int(row[f"cost_{joint}_bits"], 0) != cost:
+                expected_cost = cost if joint < joints else 0
+                if int(row[f"cost_{joint}_bits"], 0) != expected_cost:
                     raise ValueError(f"{path.name}: cost mismatch at repeat={repeat}, k={step}, slot={joint}")
             pending = int(row["start_to_done_ticks"])
             total = int(row["step_ticks"])
@@ -47,22 +51,35 @@ def load_timings(path, golden, repeats):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for architecture in "BCD":
-        parser.add_argument(f"--{architecture.lower()}", type=Path, required=True)
+        parser.add_argument(f"--{architecture.lower()}", type=Path)
+    parser.add_argument("--sweep-dir", type=Path, help="directory with B1.csv through D4.csv")
+    parser.add_argument("--joints", type=int, choices=range(1, 5), default=4,
+                        help="active joints when comparing three individual CSVs")
     parser.add_argument("--timer-hz", type=int, required=True)
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--trace", type=Path, default=PROJECT / "traces" / "maxon_repeat.csv")
     args = parser.parse_args()
+    files = [args.b, args.c, args.d]
+    if args.sweep_dir is not None:
+        if any(files):
+            parser.error("Use --sweep-dir or the three individual CSV arguments.")
+        cases = [(arch, joints, args.sweep_dir / f"{arch}{joints}.csv")
+                 for joints in range(1, 5) for arch in "BCD"]
+    else:
+        if not all(files):
+            parser.error("Provide --b, --c, and --d, or use --sweep-dir.")
+        cases = [(arch, args.joints, path) for arch, path in zip("BCD", files)]
     if min(args.timer_hz, args.samples, args.repeats) < 1:
         parser.error("Timer frequency, sample count and repeat count must be positive.")
     to_us = 1_000_000 / args.timer_hz
-    golden = {step: (index, cost) for step, _, index, cost in read_trace(args.trace, args.samples, 4)}
+    golden = {step: (index, cost) for step, _, index, cost in read_trace(args.trace, args.samples, 1)}
     if len(golden) != args.samples:
         parser.error("Trace contains fewer rows than requested.")
-    print("| Architecture | Metric | N | Median (us) | P95 (us) | Max (us) | Over 31.25 us |")
-    print("|---|---|---:|---:|---:|---:|---:|")
-    for architecture in "BCD":
-        values = load_timings(getattr(args, architecture.lower()), golden, args.repeats)
+    print("| Architecture | Joints | Metric | Samples | Median (us) | P95 (us) | Max (us) | Over 31.25 us |")
+    print("|---|---:|---|---:|---:|---:|---:|---:|")
+    for architecture, joints, path in cases:
+        values = load_timings(path, golden, args.repeats, joints)
         for label, ticks in zip(("START to DONE", "Full step"), values):
             ticks.sort()
             count = len(ticks)
@@ -70,7 +87,7 @@ def main():
             p95 = ticks[math.ceil(0.95 * count) - 1] * to_us
             maximum = ticks[-1] * to_us
             over = sum(value * 1_000_000_000 > PERIOD_NS * args.timer_hz for value in ticks)
-            print(f"| {architecture} | {label} | {count} | {median:.3f} | {p95:.3f} | {maximum:.3f} | {over} |")
+            print(f"| {architecture} | {joints} | {label} | {count} | {median:.3f} | {p95:.3f} | {maximum:.3f} | {over} |")
 
 
 if __name__ == "__main__":

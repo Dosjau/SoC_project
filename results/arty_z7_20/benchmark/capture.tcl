@@ -1,5 +1,5 @@
 # Run with Vivado 2022.1 XSDB from a short ASCII working directory.
-# xsdb.bat capture.tcl ARTY_BITSTREAM BITSTREAM_BOARD_SERIAL
+# xsdb.bat capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS?
 
 proc select_target {serial name} {
     set filter [format {name == "%s" && jtag_cable_product == "Arty Z7" && jtag_cable_serial == "%s"} $name $serial]
@@ -36,11 +36,14 @@ proc restore_cpu {saved} {
     rwr cpsr $cpsr
 }
 
-proc capture {bit serial} {
+proc capture {bit serial {joints 4}} {
+    if {$joints ni {1 2 3 4}} {
+        error "Active joint count must be 1 through 4"
+    }
     set scratch 0xffff1000
     set scratch_bytes 0xb000
     set results 0xffff6000
-    set result_bytes [expr {72 + 28 * 128 * 5}]
+    set result_bytes [expr {76 + 28 * 128 * 5}]
     set core0 "ARM Cortex-A9 MPCore #0"
     set core1 "ARM Cortex-A9 MPCore #1"
     set resume_cores {}
@@ -95,6 +98,8 @@ proc capture {bit serial} {
         set touched 1
         dow benchmark.elf
         expect_word "benchmark ELF entry" [cpu_register pc] $scratch
+        rwr r0 $joints
+        expect_word "active joint count argument" [cpu_register r0] $joints
         con
         set core0_live 1
         # Leave the debugger disconnected from MMIO and CPU state during measurement.
@@ -105,6 +110,7 @@ proc capture {bit serial} {
         select_target $serial APU
         mrd -bin -file results.bin $results [expr {$result_bytes / 4}]
         expect_word "completed benchmark magic" [read_word $results] 0x4d504342
+        expect_word "active joint count result" [read_word [expr {$results + 72}]] $joints
         puts [format "BENCH_STATUS %u" [read_word [expr {$results + 4}]]]
     } detail options]
 
@@ -143,8 +149,8 @@ proc capture {bit serial} {
     puts "BENCH_CAPTURE_COMPLETE"
 }
 
-if {$argc != 2} {
-    puts stderr "Usage: xsdb capture.tcl ARTY_BITSTREAM BITSTREAM_BOARD_SERIAL"
+if {$argc ni {2 3}} {
+    puts stderr "Usage: xsdb capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS?"
     exit 2
 }
 if {[catch {capture {*}$argv} message]} {
