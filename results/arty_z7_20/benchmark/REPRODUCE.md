@@ -180,3 +180,25 @@ xsdb.bat capture.tcl fcs_arty_d8.bit $serial 8
 python -B decode_capture.py results.bin D8.csv --joints 8
 python -B compare_latency.py --d8 D8.csv --timer-hz 325000000
 ```
+
+### D8 with eight independent inputs
+
+Use the same D8 bitstream. Generate the mixed Maxon vectors and add
+`-DFCS_MPC_BENCH_D8_MIXED` to the D8 ARM compiler command.
+
+```powershell
+python -B mixed_joint_vectors.py generate-d8-header vectors_d8_mixed.inc
+```
+
+The eight Maxon windows start at rows 0, 1000, 2500, 4500, 6000, 6500,
+7500 and 8000. One warm-up and five measured passes use 64 rows from
+each window. The benchmark checks a reset with indices 1 through 8 and
+verifies all eight outputs against Maxon. A zero-weight call after each
+frame checks that every slot retains its previous index and reports zero
+cost. Those diagnostic calls run outside the timed interval.
+
+```powershell
+xsdb.bat capture.tcl fcs_arty_d8.bit $serial 8 mixed
+python -B decode_capture.py results.bin D8_mixed.csv --joints 8
+python -B mixed_joint_vectors.py audit-d8 D8_mixed.csv --timer-hz 325000000
+```

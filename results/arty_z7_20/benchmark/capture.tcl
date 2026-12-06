@@ -1,5 +1,5 @@
 # Run with Vivado 2022.1 XSDB from a short ASCII working directory.
-# xsdb.bat capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS?
+# xsdb.bat capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS? ?PROFILE?
 
 proc select_target {serial name} {
     set filter [format {name == "%s" && jtag_cable_product == "Arty Z7" && jtag_cable_serial == "%s"} $name $serial]
@@ -36,14 +36,20 @@ proc restore_cpu {saved} {
     rwr cpsr $cpsr
 }
 
-proc capture {bit serial {joints 4}} {
+proc capture {bit serial {joints 4} {profile standard}} {
     if {$joints ni {1 2 3 4 8}} {
         error "Active joint count must be 1 through 4 or 8 for D8"
+    }
+    if {$profile ni {standard mixed} || ($profile eq "mixed" && $joints != 8)} {
+        error "Use standard for 1–4 or 8 joints, or mixed for 8 joints"
     }
     set scratch 0xffff1000
     set scratch_bytes 0xb000
     set results 0xffff6000
     set result_bytes [expr {$joints == 8 ? 76 + 48 * 128 * 3 : 76 + 28 * 128 * 5}]
+    if {$profile eq "mixed"} {
+        set result_bytes [expr {80 + 56 * 64 * 5}]
+    }
     set core0 "ARM Cortex-A9 MPCore #0"
     set core1 "ARM Cortex-A9 MPCore #1"
     set resume_cores {}
@@ -112,6 +118,9 @@ proc capture {bit serial {joints 4}} {
         expect_word "completed benchmark magic" [read_word $results] 0x4d504342
         expect_word "active joint count result" [read_word [expr {$results + 72}]] $joints
         puts [format "BENCH_STATUS %u" [read_word [expr {$results + 4}]]]
+        if {$profile eq "mixed"} {
+            expect_word "mixed history steps including warm-up" [read_word [expr {$results + 76}]] [expr {64 * 6}]
+        }
     } detail options]
 
     # Restore borrowed CPU registers and every byte of the OCM working window.
@@ -149,8 +158,8 @@ proc capture {bit serial {joints 4}} {
     puts "BENCH_CAPTURE_COMPLETE"
 }
 
-if {$argc ni {2 3}} {
-    puts stderr "Usage: xsdb capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS?"
+if {$argc ni {2 3 4}} {
+    puts stderr "Usage: xsdb capture.tcl ARTY_BITSTREAM BOARD_SERIAL ?ACTIVE_JOINTS? ?PROFILE?"
     exit 2
 }
 if {[catch {capture {*}$argv} message]} {

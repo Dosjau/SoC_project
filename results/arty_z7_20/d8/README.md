@@ -28,3 +28,6 @@ After routing, Vivado reported +0.587 ns setup slack, +0.017 ns hold slack,
 - [Register map](xfcs_mpc_hw.h) and [packaged D8 IP](xilinx_com_axi_lite_d8_fcs_mpc_1_0.zip)
 - [Reproduction steps](../benchmark/REPRODUCE.md#eight-joint-hybrid-d8)
 - [FCS-MPC source](../../../hls/axi_lite/fcs_mpc.cpp) and [ARM benchmark source](../benchmark/benchmark.c)
+
+The [mixed-input verification](mixed/README.md) includes the measured latency
+and per-slot state checks with eight distinct Maxon windows.

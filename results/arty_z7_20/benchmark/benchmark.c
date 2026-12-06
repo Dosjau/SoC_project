@@ -1,13 +1,25 @@
 #include <stdint.h>
 
+#if defined(FCS_MPC_BENCH_D8_MIXED) && !defined(FCS_MPC_BENCH_D8)
+#error "The mixed benchmark requires the D8 register map"
+#endif
+
 #ifdef FCS_MPC_BENCH_D8
 #include "xfcs_mpc_hw.h"
 #endif
 
 enum {
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    SAMPLE_COUNT = 64,
+#else
     SAMPLE_COUNT = 128,
+#endif
 #ifdef FCS_MPC_BENCH_D8
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    MEASURED_REPEATS = 5,
+#else
     MEASURED_REPEATS = 3,
+#endif
     MAX_JOINTS = 8,
     AP_CTRL = XFCS_MPC_CTRL_ADDR_AP_CTRL,
     PREV_INIT = XFCS_MPC_CTRL_ADDR_PREV_INIT_BASE,
@@ -39,12 +51,22 @@ enum {
 };
 
 struct Vector {
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    uint32_t input[MAX_JOINTS][6];
+    uint32_t expected_indices[2];
+    uint32_t expected_cost[MAX_JOINTS];
+#else
     uint32_t input[6];
     uint32_t expected_indices;
     uint32_t expected_cost;
+#endif
 };
 
+#ifdef FCS_MPC_BENCH_D8_MIXED
+#include "vectors_d8_mixed.inc"
+#else
 #include "vectors.inc"
+#endif
 
 struct Row {
     uint32_t start_to_done_ticks;
@@ -54,6 +76,9 @@ struct Row {
     uint32_t indices_high;
 #endif
     uint32_t costs[MAX_JOINTS];
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    uint32_t retained_indices[2];
+#endif
 };
 
 struct BenchmarkLog {
@@ -76,18 +101,28 @@ struct BenchmarkLog {
     uint32_t clk_621_true;
     uint32_t sctlr;
     uint32_t active_joints;
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    uint32_t history_checks;
+#endif
     struct Row rows[SAMPLE_COUNT * MEASURED_REPEATS];
 };
 
 _Static_assert(sizeof(vectors) / sizeof(*vectors) == SAMPLE_COUNT, "wrong sample count");
-#ifdef FCS_MPC_BENCH_D8
+#ifdef FCS_MPC_BENCH_D8_MIXED
+_Static_assert(sizeof(struct Row) == 56, "mixed D8 host row layout");
+_Static_assert(__builtin_offsetof(struct BenchmarkLog, rows) == 80, "mixed D8 host header layout");
+#elif defined(FCS_MPC_BENCH_D8)
 _Static_assert(sizeof(struct Row) == 48, "D8 host row layout");
-_Static_assert(XFCS_MPC_CTRL_DEPTH_PREV_INIT == 8, "eight initial indices");
-_Static_assert(XFCS_MPC_CTRL_DEPTH_IDX_OUT == 8, "eight output indices");
 #else
 _Static_assert(sizeof(struct Row) == 28, "host row layout");
 #endif
+#ifdef FCS_MPC_BENCH_D8
+_Static_assert(XFCS_MPC_CTRL_DEPTH_PREV_INIT == 8, "eight initial indices");
+_Static_assert(XFCS_MPC_CTRL_DEPTH_IDX_OUT == 8, "eight output indices");
+#endif
+#ifndef FCS_MPC_BENCH_D8_MIXED
 _Static_assert(__builtin_offsetof(struct BenchmarkLog, rows) == 76, "host header layout");
+#endif
 
 __attribute__((section(".results"), used)) static volatile struct BenchmarkLog log_data;
 
@@ -110,6 +145,55 @@ static inline volatile uint32_t *reg(unsigned offset)
     return (volatile uint32_t *)(0x40000000u + offset);
 }
 
+#ifdef FCS_MPC_BENCH_D8_MIXED
+static unsigned check_history(const uint32_t expected[2], unsigned reset,
+                              uint32_t retained[2])
+{
+    if ((*reg(AP_CTRL) & AP_IDLE) == 0) {
+        return 2;
+    }
+    for (unsigned i = 0; i < 5; ++i) {
+        reg(WEIGHTS)[i] = 0;
+    }
+    const uint32_t neutral_input[6] = {0, 0, 0, 0, 0x3f800000u, 0};
+    for (unsigned joint = 0; joint < MAX_JOINTS; ++joint) {
+        for (unsigned i = 0; i < 6; ++i) {
+            reg(INPUTS)[joint * 6 + i] = neutral_input[i];
+        }
+    }
+    *reg(RESET) = reset;
+    const uint32_t start = timer_ticks();
+    *reg(AP_CTRL) = AP_START;
+    while ((*reg(AP_CTRL) & AP_DONE) == 0) {
+        if (timer_ticks() - start > TIMEOUT_TICKS) {
+            return 7;
+        }
+    }
+    for (unsigned bank = 0; bank < 2; ++bank) {
+        retained[bank] = reg(IDX_OUT)[bank];
+        if (retained[bank] != expected[bank]) {
+            log_data.failed_slot = bank * 4;
+            log_data.expected_indices = expected[bank];
+            log_data.actual_indices = retained[bank];
+            return 8;
+        }
+    }
+    for (unsigned joint = 0; joint < MAX_JOINTS; ++joint) {
+        const uint32_t cost = reg(COST_OUT)[joint];
+        if (cost != 0) {
+            log_data.failed_slot = joint;
+            log_data.expected_cost = 0;
+            log_data.actual_cost = cost;
+            return 9;
+        }
+    }
+    for (unsigned i = 0; i < 5; ++i) {
+        reg(WEIGHTS)[i] = weights[i];
+    }
+    return 0;
+}
+#endif
+
 unsigned run_benchmark(unsigned joints)
 {
     log_data.magic = 0;
@@ -125,6 +209,9 @@ unsigned run_benchmark(unsigned joints)
     log_data.expected_cost = 0;
     log_data.actual_cost = 0;
     log_data.active_joints = joints;
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    log_data.history_checks = 0;
+#endif
 #ifdef FCS_MPC_BENCH_D8
     if (joints != MAX_JOINTS) {
 #else
@@ -164,6 +251,19 @@ unsigned run_benchmark(unsigned joints)
     }
     data_barrier();
 
+#ifdef FCS_MPC_BENCH_D8_MIXED
+    const uint32_t reset_indices[2] = {0x04030201u, 0x08070605u};
+    reg(PREV_INIT)[0] = reset_indices[0];
+    reg(PREV_INIT)[1] = reset_indices[1];
+    uint32_t reset_readback[2];
+    const unsigned reset_status = check_history(reset_indices, 1, reset_readback);
+    if (reset_status != 0) {
+        return reset_status;
+    }
+    reg(PREV_INIT)[0] = seeds[0];
+    reg(PREV_INIT)[1] = seeds[1];
+#endif
+
 #ifndef FCS_MPC_BENCH_D8
     const uint32_t index_mask = UINT32_MAX >> (8 * (MAX_JOINTS - joints));
 #endif
@@ -183,8 +283,13 @@ unsigned run_benchmark(unsigned joints)
                 return 2;
             }
             for (unsigned joint = 0; joint < joints; ++joint) {
+#ifdef FCS_MPC_BENCH_D8_MIXED
+                const uint32_t *input = vector->input[joint];
+#else
+                const uint32_t *input = vector->input;
+#endif
                 for (unsigned i = 0; i < 6; ++i) {
-                    reg(INPUTS)[joint * 6 + i] = vector->input[i];
+                    reg(INPUTS)[joint * 6 + i] = input[i];
                 }
             }
             *reg(RESET) = (k == 0);
@@ -206,10 +311,16 @@ unsigned run_benchmark(unsigned joints)
             uint32_t step_end = timer_ticks();
 
 #ifdef FCS_MPC_BENCH_D8
+#ifdef FCS_MPC_BENCH_D8_MIXED
+            uint32_t expected_indices = vector->expected_indices[0];
+            uint32_t expected_indices_high = vector->expected_indices[1];
+#else
             uint32_t expected_indices = vector->expected_indices;
-            if (indices_high != expected_indices) {
+            uint32_t expected_indices_high = expected_indices;
+#endif
+            if (indices_high != expected_indices_high) {
                 log_data.failed_slot = 4;
-                log_data.expected_indices = expected_indices;
+                log_data.expected_indices = expected_indices_high;
                 log_data.actual_indices = indices_high;
                 return 4;
             }
@@ -223,13 +334,26 @@ unsigned run_benchmark(unsigned joints)
                 return 4;
             }
             for (unsigned joint = 0; joint < joints; ++joint) {
-                if (costs[joint] != vector->expected_cost) {
+#ifdef FCS_MPC_BENCH_D8_MIXED
+                const uint32_t expected_cost = vector->expected_cost[joint];
+#else
+                const uint32_t expected_cost = vector->expected_cost;
+#endif
+                if (costs[joint] != expected_cost) {
                     log_data.failed_slot = joint;
-                    log_data.expected_cost = vector->expected_cost;
+                    log_data.expected_cost = expected_cost;
                     log_data.actual_cost = costs[joint];
                     return 5;
                 }
             }
+#ifdef FCS_MPC_BENCH_D8_MIXED
+            uint32_t retained[2];
+            const unsigned history_status = check_history(vector->expected_indices, 0, retained);
+            if (history_status != 0) {
+                return history_status;
+            }
+            ++log_data.history_checks;
+#endif
             if (repeat != 0) {
                 volatile struct Row *row = &log_data.rows[log_data.records_written];
                 row->start_to_done_ticks = done - start;
@@ -241,6 +365,10 @@ unsigned run_benchmark(unsigned joints)
                 for (unsigned joint = 0; joint < MAX_JOINTS; ++joint) {
                     row->costs[joint] = costs[joint];
                 }
+#ifdef FCS_MPC_BENCH_D8_MIXED
+                row->retained_indices[0] = retained[0];
+                row->retained_indices[1] = retained[1];
+#endif
                 ++log_data.records_written;
             }
         }
