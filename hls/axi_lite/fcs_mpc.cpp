@@ -226,18 +226,30 @@ void fcs_mpc(const float x[MAX_JOINTS][N_X],
              float cost_out[MAX_JOINTS],
              int n_joints,
              int reset) {
+#ifdef FCS_MPC_AXI_LITE_D_CAPACITY
+#pragma HLS INTERFACE mode = s_axilite port = x bundle = CTRL storage_impl = bram
+#pragma HLS INTERFACE mode = s_axilite port = par bundle = CTRL storage_impl = bram
+#pragma HLS INTERFACE mode = s_axilite port = w bundle = CTRL
+#pragma HLS INTERFACE mode = s_axilite port = prev_init bundle = CTRL storage_impl = bram
+#pragma HLS INTERFACE mode = s_axilite port = idx_out bundle = CTRL storage_impl = bram
+#pragma HLS INTERFACE mode = s_axilite port = cost_out bundle = CTRL storage_impl = bram
+#else
 #pragma HLS INTERFACE mode = s_axilite port = x bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = par bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = w bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = prev_init bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = idx_out bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = cost_out bundle = CTRL
+#endif
 #pragma HLS INTERFACE mode = s_axilite port = n_joints bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = reset bundle = CTRL
 #pragma HLS INTERFACE mode = s_axilite port = return bundle = CTRL
 
     // Per-joint state kept between calls: last applied state, 0-based.
     static unsigned char prev_state[MAX_JOINTS] = {};
+#ifdef FCS_MPC_AXI_LITE_D_CAPACITY
+#pragma HLS BIND_STORAGE variable = prev_state type = ram_1p impl = bram
+#endif
     if (n_joints < 1 || n_joints > MAX_JOINTS) {
         return;
     }
@@ -253,7 +265,9 @@ COPY_W:
 #ifdef FCS_MPC_AXI_LITE_D8
 JOINT_GROUPS:
     for (int base = 0; base < n_joints; base += QUAD_LANES) {
+#ifndef FCS_MPC_AXI_LITE_D_CAPACITY
 #pragma HLS LOOP_TRIPCOUNT min=1 max=2
+#endif
 #pragma HLS PIPELINE off
 #else
     constexpr int base = 0;

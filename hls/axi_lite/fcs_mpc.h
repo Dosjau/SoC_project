@@ -1,7 +1,13 @@
 #ifndef SOC_PROJECT_AXI_LITE_FCS_MPC_H
 #define SOC_PROJECT_AXI_LITE_FCS_MPC_H
 
-#ifdef FCS_MPC_AXI_LITE_D8
+#ifdef FCS_MPC_AXI_LITE_D_CAPACITY
+#ifndef FCS_MPC_AXI_LITE_D8
+#error "The extended capacity requires the four-datapath implementation"
+#endif
+constexpr int MAX_JOINTS = FCS_MPC_AXI_LITE_D_CAPACITY;
+static_assert(MAX_JOINTS >= 8, "extended capacity cannot be smaller than D8");
+#elif defined(FCS_MPC_AXI_LITE_D8)
 constexpr int MAX_JOINTS = 8;
 #else
 constexpr int MAX_JOINTS = 4;

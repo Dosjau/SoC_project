@@ -1,0 +1,19 @@
+{
+  "board": "Arty Z7-20",
+  "linux": {
+    "system": "Linux",
+    "node": "pynq",
+    "release": "5.15.19-xilinx-v2022.1",
+    "version": "#1 SMP PREEMPT Mon Apr 11 17:52:14 UTC 2022",
+    "machine": "armv7l"
+  },
+  "timer": "CLOCK_MONOTONIC_RAW",
+  "pl_mhz": 100.0,
+  "bit_sha256": "6833160af3fd7dc9f99f26cf55140600299e1f1ee33fa376681ef809074c76f6",
+  "cpu_affinity": [
+    0
+  ],
+  "ip_type": "xilinx.com:axi_lite_dcap:fcs_mpc:1.0",
+  "base": "0x40000000",
+  "exit": 0
+}
