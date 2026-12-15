@@ -1,0 +1,45 @@
+--- a/hls/axi_lite/fcs_mpc.cpp
++++ b/hls/axi_lite/fcs_mpc.cpp
+@@ -118,17 +118,31 @@
+ 
+     // ---- level 3: full sequences + running minimum (strict <, index order) ---
+ LEVEL3:
+-    for (int l = 0; l < N_STATES * N_STATES * N_STATES; l++) {
+-#pragma HLS PIPELINE II = 1
+-        const int m = l >> 3, n3 = l & 7, n2 = m & 7, n1 = m >> 3;
+-        float a = aRd * L2_id[m] + dVd[n3];
+-        float b = aRq * L2_iq[m] + dVq[n3];
+-        float c = aW * L2_we[m] + bIq * b - dTL;
+-        float e_w = we_ref - c, e_i = id_ref - a;
+-        float cost = L2_c[m] + kw3 * e_w * e_w + kid * e_i * e_i + ksw * SW[n2][n3];
+-        cost = cost + penalty(a, b, imax2);
+-        if (cost < g_best) {
+-            g_best = cost;
++    for (int l = 0; l < N_STATES * N_STATES * N_STATES; l += 2) {
++#pragma HLS PIPELINE II = 1
++        const int m = l >> 3, n2 = m & 7, n1 = m >> 3;
++        const float parent_d = aRd * L2_id[m];
++        const float parent_q = aRq * L2_iq[m];
++        const float parent_speed = aW * L2_we[m];
++        float costs[2];
++#pragma HLS ARRAY_PARTITION variable=costs complete
++    CANDIDATES:
++        for (int lane = 0; lane < 2; ++lane) {
++#pragma HLS UNROLL
++            const int n3 = (l & 7) + lane;
++            const float a = parent_d + dVd[n3];
++            const float b = parent_q + dVq[n3];
++            const float c = parent_speed + bIq * b - dTL;
++            const float e_w = we_ref - c, e_i = id_ref - a;
++            float cost = L2_c[m] + kw3 * e_w * e_w + kid * e_i * e_i + ksw * SW[n2][n3];
++            costs[lane] = cost + penalty(a, b, imax2);
++        }
++        // Both leaves have the same first action. Preserve strict ties and
++        // ignore unordered candidates just as the scalar comparisons do.
++        const bool take_first = costs[0] < g_best;
++        const bool take_second = costs[1] < g_best;
++        if (take_first || take_second) {
++            g_best = take_second && (!take_first || costs[1] < costs[0]) ? costs[1] : costs[0];
+             n1_best = n1;
+         }
+     }

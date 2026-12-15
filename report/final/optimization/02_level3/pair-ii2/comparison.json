@@ -1,0 +1,24 @@
+{
+  "D8-fabric": {
+    "start_to_done_ticks": {
+      "median_us": 19.75076923076923,
+      "max_us": 19.77846153846154
+    },
+    "step_ticks": {
+      "median_us": 31.147692307692306,
+      "max_us": 31.23076923076923
+    },
+    "misses": 0
+  },
+  "pair-ii2": {
+    "start_to_done_ticks": {
+      "median_us": 19.75076923076923,
+      "max_us": 19.790769230769232
+    },
+    "step_ticks": {
+      "median_us": 31.147692307692306,
+      "max_us": 31.224615384615383
+    },
+    "misses": 0
+  }
+}

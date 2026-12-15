@@ -1,0 +1,206 @@
+
+*** Running vivado
+    with args -log fcs_arty_d8_wrapper.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source fcs_arty_d8_wrapper.tcl -notrace
+
+
+
+****** Vivado v2022.1.2 (64-bit)
+  **** SW Build 3605665 on Fri Aug  5 22:53:37 MDT 2022
+  **** IP Build 3603185 on Sat Aug  6 04:07:44 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source fcs_arty_d8_wrapper.tcl -notrace
+create_project: Time (s): cpu = 00:00:04 ; elapsed = 00:00:06 . Memory (MB): peak = 1933.750 ; gain = 0.000
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/nasty/AppData/Local/Temp/d8l3pair01/p/solution1/impl/ip'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/Vivado/2022.1/data/ip'.
+Command: link_design -top fcs_arty_d8_wrapper -part xc7z020clg400-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_fcs_mpc_0_0/fcs_arty_d8_fcs_mpc_0_0.dcp' for cell 'fcs_arty_d8_i/fcs_mpc_0'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_ps_0/fcs_arty_d8_ps_0.dcp' for cell 'fcs_arty_d8_i/ps'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_rst_0/fcs_arty_d8_rst_0.dcp' for cell 'fcs_arty_d8_i/rst'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_auto_pc_0/fcs_arty_d8_auto_pc_0.dcp' for cell 'fcs_arty_d8_i/axi/s00_couplers/auto_pc'
+Netlist sorting complete. Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 2045.418 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 8539 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.1.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_ps_0/fcs_arty_d8_ps_0.xdc] for cell 'fcs_arty_d8_i/ps/inst'
+Finished Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_ps_0/fcs_arty_d8_ps_0.xdc] for cell 'fcs_arty_d8_i/ps/inst'
+Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_rst_0/fcs_arty_d8_rst_0_board.xdc] for cell 'fcs_arty_d8_i/rst/U0'
+Finished Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_rst_0/fcs_arty_d8_rst_0_board.xdc] for cell 'fcs_arty_d8_i/rst/U0'
+Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_rst_0/fcs_arty_d8_rst_0.xdc] for cell 'fcs_arty_d8_i/rst/U0'
+Finished Parsing XDC File [c:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.gen/sources_1/bd/fcs_arty_d8/ip/fcs_arty_d8_rst_0/fcs_arty_d8_rst_0.xdc] for cell 'fcs_arty_d8_i/rst/U0'
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.104 . Memory (MB): peak = 2343.180 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 904 instances were transformed.
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 384 instances
+  RAM16X1S => RAM32X1S (RAMS32): 520 instances
+
+14 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:44 ; elapsed = 00:00:50 . Memory (MB): peak = 2343.180 ; gain = 409.430
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 2372.246 ; gain = 29.066
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 1584352ba
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:10 . Memory (MB): peak = 3042.668 ; gain = 670.422
+
+Starting Logic Optimization Task
+
+Phase 1 Retarget
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp1_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_2__0 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp1_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_3__0, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp2_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_2__1 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp2_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_3__1, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp3_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_2__2 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp3_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_3__2, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_2 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/agg_tmp_0_5_channel_U/U_fcs_mpc_fifo_w32_d2_S_ram/sub_i_reg_977[31]_i_3, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_0_U0/fadd_32ns_32ns_32_6_no_dsp_1_U227/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[12]_i_1 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_0_U0/fadd_32ns_32ns_32_6_no_dsp_1_U227/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[10]_i_2__0, which resulted in an inversion of 28 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_1_U0/fadd_32ns_32ns_32_6_no_dsp_1_U479/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[12]_i_1 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_1_U0/fadd_32ns_32ns_32_6_no_dsp_1_U479/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[10]_i_2__0, which resulted in an inversion of 28 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_2_U0/fadd_32ns_32ns_32_6_no_dsp_1_U718/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[12]_i_1 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_2_U0/fadd_32ns_32ns_32_6_no_dsp_1_U718/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[10]_i_2__0, which resulted in an inversion of 28 pins
+INFO: [Opt 31-1287] Pulled Inverter fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_3_U0/fadd_32ns_32ns_32_6_no_dsp_1_U957/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[12]_i_1 into driver instance fcs_arty_d8_i/fcs_mpc_0/inst/grp_run_quad_fu_1468/run_job_3_U0/fadd_32ns_32ns_32_6_no_dsp_1_U957/fcs_mpc_fadd_32ns_32ns_32_6_no_dsp_1_ip_u/inst/i_synth/ADDSUB_OP.ADDSUB/LOGIC_SPEED.OP/ALIGN_BLK/FRAC_ADDSUB/LOGIC_ADD.FRAC_ADDSUB/LRG_RND1_DEL/i_pipe/opt_has_pipe.first_q[10]_i_2__0, which resulted in an inversion of 28 pins
+INFO: [Opt 31-138] Pushed 24 inverter(s) to 216 load pin(s).
+In IDDR TRANSFORM
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 1 Retarget | Checksum: 11a1bdd19
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:12 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-389] Phase Retarget created 1267 cells and removed 1332 cells
+
+Phase 2 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 2 Constant propagation | Checksum: 1a2752290
+
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:14 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-389] Phase Constant propagation created 72 cells and removed 1180 cells
+
+Phase 3 Sweep
+Phase 3 Sweep | Checksum: 1b371c106
+
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:20 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 1129 cells
+
+Phase 4 BUFG optimization
+Phase 4 BUFG optimization | Checksum: 1b371c106
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:23 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 5 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 5 Shift Register Optimization | Checksum: 1b371c106
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:24 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 6 Post Processing Netlist
+Phase 6 Post Processing Netlist | Checksum: 1b371c106
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:25 . Memory (MB): peak = 3368.664 ; gain = 0.461
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |            1267  |            1332  |                                              0  |
+|  Constant propagation         |              72  |            1180  |                                              0  |
+|  Sweep                        |               0  |            1129  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.645 . Memory (MB): peak = 3368.664 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 1e081dff4
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:30 . Memory (MB): peak = 3368.664 ; gain = 0.461
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 26 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 8 newly gated: 0 Total Ports: 52
+Ending PowerOpt Patch Enables Task | Checksum: 152d3d60c
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.474 . Memory (MB): peak = 3968.422 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 152d3d60c
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:21 . Memory (MB): peak = 3968.422 ; gain = 599.758
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 152d3d60c
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.027 . Memory (MB): peak = 3968.422 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.263 . Memory (MB): peak = 3968.422 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 1d23e3934
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.286 . Memory (MB): peak = 3968.422 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+44 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:01:20 ; elapsed = 00:01:07 . Memory (MB): peak = 3968.422 ; gain = 1625.242
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.054 . Memory (MB): peak = 3968.422 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.runs/impl_1/fcs_arty_d8_wrapper_opt.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:25 ; elapsed = 00:00:19 . Memory (MB): peak = 3968.422 ; gain = 0.000
+INFO: [runtcl-4] Executing : report_drc -file fcs_arty_d8_wrapper_drc_opted.rpt -pb fcs_arty_d8_wrapper_drc_opted.pb -rpx fcs_arty_d8_wrapper_drc_opted.rpx
+Command: report_drc -file fcs_arty_d8_wrapper_drc_opted.rpt -pb fcs_arty_d8_wrapper_drc_opted.pb -rpx fcs_arty_d8_wrapper_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/nasty/AppData/Local/Temp/d8l3pair01/v/v.runs/impl_1/fcs_arty_d8_wrapper_drc_opted.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:30 ; elapsed = 00:00:18 . Memory (MB): peak = 3968.422 ; gain = 0.000
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+ERROR: [DRC UTLZ-1] Resource utilization: LUT as Logic over-utilized in Top Level Design (This design requires more LUT as Logic cells than are available in the target device. This design requires 60052 of such cell types but only 53200 compatible sites are available in the target device. Please analyze your synthesis results and constraints to ensure the design is mapped to Xilinx primitives as expected. If so, please consider targeting a larger device. Please set tcl parameter "drc.disableLUTOverUtilError" to 1 to change this error to warning.)
+ERROR: [DRC UTLZ-1] Resource utilization: Slice LUTs over-utilized in Top Level Design (This design requires more Slice LUTs cells than are available in the target device. This design requires 63880 of such cell types but only 53200 compatible sites are available in the target device. Please analyze your synthesis results and constraints to ensure the design is mapped to Xilinx primitives as expected. If so, please consider targeting a larger device. Please set tcl parameter "drc.disableLUTOverUtilError" to 1 to change this error to warning.)
+INFO: [Vivado_Tcl 4-198] DRC finished with 2 Errors, 24 Advisories
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+ERROR: [Vivado_Tcl 4-23] Error(s) found during DRC. Placer not run.
+INFO: [Common 17-83] Releasing license: Implementation
+59 Infos, 0 Warnings, 0 Critical Warnings and 3 Errors encountered.
+place_design failed
+ERROR: [Common 17-39] 'place_design' failed due to earlier errors.
+
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  9 23:16:25 2026...
