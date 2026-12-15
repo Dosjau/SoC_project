@@ -1,0 +1,5 @@
+2560 golden outputs and 2560 retained-index checks passed.
+| Metric | Samples | Median (us) | P95 (us) | Max (us) | Over 31.25 us |
+|---|---:|---:|---:|---:|---:|
+| START to DONE | 320 | 19.751 | 19.778 | 19.791 | 0 |
+| Full step | 320 | 31.148 | 31.172 | 31.225 | 0 |

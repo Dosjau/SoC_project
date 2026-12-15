@@ -1,0 +1,35 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.1.2 (win64) Build 3605665 Fri Aug  5 22:53:37 MDT 2022
+| Date         : Tue Dec  8 21:13:13 2026
+| Host         : nasta running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file ctrl_5462.rpt
+| Design       : fcs_mpc_CTRL_s_axi
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Synthesized
+--------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------+----------------------------------------+------------+------------+---------+------+-----+--------+--------+------------+
+|        Instance        |                 Module                 | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------+----------------------------------------+------------+------------+---------+------+-----+--------+--------+------------+
+| fcs_mpc_CTRL_s_axi     |                                  (top) |        362 |        298 |      64 |    0 | 208 |    140 |      0 |          0 |
+|   (fcs_mpc_CTRL_s_axi) |                                  (top) |        270 |        270 |       0 |    0 | 144 |      0 |      0 |          0 |
+|   int_cost_out         | fcs_mpc_CTRL_s_axi_ram__parameterized2 |          0 |          0 |       0 |    0 |   0 |      8 |      0 |          0 |
+|   int_idx_out          | fcs_mpc_CTRL_s_axi_ram__parameterized1 |          0 |          0 |       0 |    0 |   0 |      2 |      0 |          0 |
+|   int_par              | fcs_mpc_CTRL_s_axi_ram__parameterized4 |          8 |          8 |       0 |    0 |   0 |     64 |      0 |          0 |
+|   int_prev_init        | fcs_mpc_CTRL_s_axi_ram__parameterized0 |          0 |          0 |       0 |    0 |   0 |      2 |      0 |          0 |
+|   int_w                |                 fcs_mpc_CTRL_s_axi_ram |         76 |         12 |      64 |    0 |  64 |      0 |      0 |          0 |
+|   int_x                | fcs_mpc_CTRL_s_axi_ram__parameterized3 |          8 |          8 |       0 |    0 |   0 |     64 |      0 |          0 |
++------------------------+----------------------------------------+------------+------------+---------+------+-----+--------+--------+------------+
+
+

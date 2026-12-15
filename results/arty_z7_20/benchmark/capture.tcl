@@ -37,11 +37,11 @@ proc restore_cpu {saved} {
 }
 
 proc capture {bit serial {joints 4} {profile standard}} {
-    if {$joints ni {1 2 3 4 8}} {
-        error "Active joint count must be 1 through 4 or 8 for D8"
-    }
-    if {$profile ni {standard mixed} || ($profile eq "mixed" && $joints != 8)} {
-        error "Use standard for 1–4 or 8 joints, or mixed for 8 joints"
+    if {($profile eq "standard" && $joints ni {1 2 3 4 8}) ||
+        ($profile eq "mixed" && $joints != 8) ||
+        ($profile eq "scale" && $joints != 32) ||
+        $profile ni {standard mixed scale}} {
+        error "Use standard for 1–4 or 8 joints, mixed for 8 joints, or scale for 1–32"
     }
     set scratch 0xffff1000
     set scratch_bytes 0xb000
@@ -49,6 +49,9 @@ proc capture {bit serial {joints 4} {profile standard}} {
     set result_bytes [expr {$joints == 8 ? 76 + 48 * 128 * 3 : 76 + 28 * 128 * 5}]
     if {$profile eq "mixed"} {
         set result_bytes [expr {80 + 56 * 64 * 5}]
+    }
+    if {$profile eq "scale"} {
+        set result_bytes [expr {64 + 32 * 48 * 12}]
     }
     set core0 "ARM Cortex-A9 MPCore #0"
     set core1 "ARM Cortex-A9 MPCore #1"
@@ -109,15 +112,20 @@ proc capture {bit serial {joints 4} {profile standard}} {
         con
         set core0_live 1
         # Leave the debugger disconnected from MMIO and CPU state during measurement.
-        after 500
+        after [expr {$profile eq "scale" ? 8000 : 500}]
         stop
         set core0_live 0
         puts [format "BENCH_STOP_PC 0x%08x" [cpu_register pc]]
         select_target $serial APU
         mrd -bin -file results.bin $results [expr {$result_bytes / 4}]
         expect_word "completed benchmark magic" [read_word $results] 0x4d504342
-        expect_word "active joint count result" [read_word [expr {$results + 72}]] $joints
-        puts [format "BENCH_STATUS %u" [read_word [expr {$results + 4}]]]
+        set count_offset [expr {$profile eq "scale" ? 8 : 72}]
+        expect_word "active joint count result" [read_word [expr {$results + $count_offset}]] $joints
+        set status [read_word [expr {$results + 4}]]
+        puts [format "BENCH_STATUS %u" $status]
+        if {$profile eq "scale" && $status != 0} {
+            error "Scaling benchmark failed validation. Decode results.bin for the failing count and slot."
+        }
         if {$profile eq "mixed"} {
             expect_word "mixed history steps including warm-up" [read_word [expr {$results + 76}]] [expr {64 * 6}]
         }

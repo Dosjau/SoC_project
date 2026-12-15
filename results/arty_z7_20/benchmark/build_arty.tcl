@@ -1,6 +1,9 @@
 # Run in an empty, short-path build directory with Vivado 2022.1.
-if {$argc != 3 || [string tolower [lindex $argv 2]] ni {b c d d8}} {
-    error "Usage: vivado -mode batch -source build_arty.tcl -tclargs BOARD_REPO IP_REPO {B|C|D|D8}"
+if {$argc ni {3 4} ||
+    ([string tolower [lindex $argv 2]] ni {b c d d8} &&
+     ![regexp -nocase {^dcap[1-9][0-9]*$} [lindex $argv 2]]) ||
+    ($argc == 4 && [lindex $argv 3] ne "synth")} {
+    error "Usage: vivado -mode batch -source build_arty.tcl -tclargs BOARD_REPO IP_REPO {B|C|D|D8|DCAP<joints>} ?synth?"
 }
 set board_repo [file normalize [lindex $argv 0]]
 set ip_repo [file normalize [lindex $argv 1]]
@@ -22,6 +25,10 @@ if {[llength $parts] != 1} {
     error "Expected one Arty Z7-20 board part, found: $parts"
 }
 set architecture [string tolower [lindex $argv 2]]
+set jobs 4
+if {[string match dcap* $architecture]} {
+    set jobs 2
+}
 set bd fcs_arty_$architecture
 create_project v v -part xc7z020clg400-1
 set_property board_part [lindex $parts 0] [current_project]
@@ -40,7 +47,12 @@ set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] $axi
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst]
 create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 locked
 set_property -dict [list CONFIG.CONST_WIDTH 1 CONFIG.CONST_VAL 1] [get_bd_cells locked]
-set ip_library [expr {$architecture eq "d8" ? "axi_lite_d8" : "axi_lite"}]
+set ip_library axi_lite
+if {$architecture eq "d8"} {
+    set ip_library axi_lite_d8
+} elseif {[string match dcap* $architecture]} {
+    set ip_library axi_lite_dcap
+}
 create_bd_cell -type ip -vlnv xilinx.com:${ip_library}:fcs_mpc:1.0 fcs_mpc_0
 
 connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_GP0] [get_bd_intf_pins axi/S00_AXI]
@@ -52,7 +64,19 @@ connect_bd_net [get_bd_pins locked/dout] [get_bd_pins rst/dcm_locked]
 connect_bd_net [get_bd_pins rst/interconnect_aresetn] [get_bd_pins axi/ARESETN]
 connect_bd_net [get_bd_pins rst/peripheral_aresetn] [get_bd_pins {axi/S00_ARESETN
     axi/M00_ARESETN fcs_mpc_0/ap_rst_n}]
-assign_bd_address
+if {[string match dcap* $architecture]} {
+    set component [open [file join $ip_repo component.xml] r]
+    set metadata [read $component]
+    close $component
+    if {![regexp {<spirit:range[^>]*>([0-9]+)</spirit:range>} $metadata _ bytes]} {
+        error "Could not read the generated AXI-Lite window size"
+    }
+    set range [format 0x%x [expr {max($bytes, 65536)}]]
+    assign_bd_address -target_address_space [get_bd_addr_spaces ps/Data] \
+        -offset 0x40000000 -range $range [get_bd_addr_segs fcs_mpc_0/s_axi_CTRL/Reg] -force
+} else {
+    assign_bd_address
+}
 validate_bd_design
 if {[get_property CONFIG.C_EXT_RESET_HIGH $rst] ne "0"} {
     error "Reset controller did not infer active-low reset from the PS"
@@ -64,7 +88,18 @@ generate_target all $bd_file
 add_files -norecurse [make_wrapper -files $bd_file -top]
 set_property top ${bd}_wrapper [current_fileset]
 update_compile_order -fileset sources_1
-launch_runs impl_1 -to_step write_bitstream -jobs 4
+if {$argc == 4} {
+    launch_runs synth_1 -jobs $jobs
+    wait_on_run synth_1
+    if {![string match "synth_design Complete*" [get_property STATUS [get_runs synth_1]]]} {
+        error "Vivado synthesis did not complete"
+    }
+    open_run synth_1
+    report_utilization -file utilization_synth.rpt
+    puts "SOC_OVERLAY_SYNTH_COMPLETE"
+    exit
+}
+launch_runs impl_1 -to_step write_bitstream -jobs $jobs
 wait_on_run impl_1
 set status [get_property STATUS [get_runs impl_1]]
 if {![string match "write_bitstream Complete*" $status]} {

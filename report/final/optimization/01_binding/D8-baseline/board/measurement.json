@@ -1,0 +1,17 @@
+{
+  "variant": "D8-baseline",
+  "bit_sha256": "c252cd6260661e873f65564b7a55bf077753ac5a05d3f7076ad28e517b9d033a",
+  "elf_sha256": "53d46d4b52b932fc41a503c9687939ce3a52d907a9f608e2adab52bce28210f8",
+  "maxon_sha256": "c24478f63b2d0f68900ce06e53528d616e469240f735a72642863f1a7fefce9e",
+  "board_serial": "003017B30037A",
+  "pl_mhz": 100,
+  "timer_hz": 325000000,
+  "frames": 320,
+  "exact_joint_outputs": 2560,
+  "retained_indices": 2560,
+  "max_step_ticks": 9991,
+  "max_step_us": 30.74153846153846,
+  "median_step_us": 30.59076923076923,
+  "max_start_to_done_us": 19.27076923076923,
+  "deadline_misses": 0
+}

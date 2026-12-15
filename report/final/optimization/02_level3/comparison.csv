@@ -1,0 +1,4 @@
+variant,hls_level3_cycles,hls_achieved_ii,hls_trip_count,hls_top_cycles,stage,dsp,lut,setup_slack_ns,hold_slack_ns,kernel_median_us,kernel_max_us,full_step_median_us,full_step_max_us,steps_in_deadline,frames
+reference,582,1,512,1972,post-route,68,41728,0.361,0.015,19.75076923076923,19.77846153846154,31.147692307692306,31.23076923076923,320,320
+pair-ii1,326,1,256,1460,"post-opt, placement failed",124,63880,,,,,,,,
+pair-ii2,582,2,256,1972,post-route,68,45554,0.278,0.020,19.75076923076923,19.790769230769232,31.147692307692306,31.224615384615383,320,320

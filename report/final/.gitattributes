@@ -1,0 +1,6 @@
+# Preserve recorded checksums and the exact source patch.
+optimization/** -text
+*.zip binary
+*.docx binary
+*.pdf binary
+*.png binary

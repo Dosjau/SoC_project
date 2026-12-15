@@ -1,0 +1,4 @@
+variant,opt_lut,opt_dsp,implementation,routed_lut,routed_dsp,routed_ff,wns_ns,whs_ns,max_step_us,median_step_us,max_start_to_done_us,frames,deadline_misses,exact_joint_outputs,retained_indices
+D8-baseline,41573,140,routed,38206,140,40384,0.587,0.017,30.74153846153846,30.59076923076923,19.27076923076923,320,0,2560,2560
+D8-maxDSP,35257,228,"DRC: 228 DSP48E1 required, 220 available",,,,,,,,,,,,
+D8-fabric,43729,68,routed,41728,68,43896,0.361,0.015,31.206153846153846,31.052307692307693,19.80923076923077,320,0,2560,2560

@@ -1,0 +1,4 @@
+PASS phase=0 slots=5461 exact_index_and_cost=5461
+PASS phase=1 slots=5461 exact_index_and_cost=5461
+PASS phase=tie slots=5461 exact_index_and_cost=5461
+SOC_D_CAPACITY_BOARD_PASS 5461

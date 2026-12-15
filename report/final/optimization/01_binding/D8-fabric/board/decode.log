@@ -1,0 +1,3 @@
+384 history steps passed including warm-up
+320 measured rows, 2560 golden joint outputs checked
+ARM_PLL_CTRL=0x0001a008, ARM_CLK_CTRL=0x1f000200, FPGA0_CLK_CTRL=0x00200500, GT_CTRL=0x00000001, CLK_621_TRUE=0x00000001, SCTLR=0x08c5187d

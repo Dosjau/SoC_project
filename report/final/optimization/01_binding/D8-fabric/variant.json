@@ -1,0 +1,6 @@
+{
+  "variant": "fabric",
+  "original_cpp_sha256": "4aceb255d7eb0c59a8161215673c9347f99b799a4722d1aa7aafcaed7c0860ce",
+  "fmul": "meddsp",
+  "fadd": "fabric"
+}

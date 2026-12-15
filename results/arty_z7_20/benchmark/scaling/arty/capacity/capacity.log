@@ -1,0 +1,40 @@
+attempting to launch hw_server
+
+****** Xilinx hw_server v2022.1.2
+  **** Build date : Aug  5 2022 at 23:12:38
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+INFO: hw_server application started
+INFO: Use Ctrl-C to exit hw_server application
+
+
+
+****** Xilinx hw_server v2022.1.2
+
+  **** Build date : Aug  5 2022 at 23:12:38
+
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+
+
+INFO: hw_server application started
+
+INFO: Use Ctrl-C to exit hw_server application
+
+
+
+
+INFO: To connect to this hw_server instance use url: TCP:127.0.0.1:3121
+
+
+
+SINGLE,n=8,DONE=1,golden=8/8,0x02030301,0x07010506,0x00000000,0x4994dc6f,0x48dd1976,0x4a28a60c,0x4a199b2d,0x46a67d25,0x41f563fc,0x4a0c546d
+SINGLE,n=9,DONE=1,outputs_unchanged=10/10,0x02030301,0x07010506,0x00000000,0x4994dc6f,0x48dd1976,0x4a28a60c,0x4a199b2d,0x46a67d25,0x41f563fc,0x4a0c546d
+SINGLE,n=16,DONE=1,outputs_unchanged=10/10,0x02030301,0x07010506,0x00000000,0x4994dc6f,0x48dd1976,0x4a28a60c,0x4a199b2d,0x46a67d25,0x41f563fc,0x4a0c546d
+SINGLE,n=32,DONE=1,outputs_unchanged=10/10,0x02030301,0x07010506,0x00000000,0x4994dc6f,0x48dd1976,0x4a28a60c,0x4a199b2d,0x46a67d25,0x41f563fc,0x4a0c546d
+RECOVERY,n=8,DONE=1,golden=8/8,new_output=1,0x02040302,0x07010506,0x44282f2d,0x497e43bf,0x48cdd67a,0x4a275f98,0x4a0ee25a,0x4666d3bc,0x42076daf,0x4a0e78b1
+BATCH,n=33,frame=0,calls=5,golden=33/33
+BATCH,n=33,frame=1,calls=5,golden=33/33
+BATCH,n=33,frame=2,calls=5,golden=33/33
+BATCH,n=33,frame=3,calls=5,golden=33/33
+ARTY_CAPACITY_COMPLETE
