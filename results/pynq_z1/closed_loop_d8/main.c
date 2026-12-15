@@ -59,7 +59,7 @@ int main(void) {
     const float Ts          = 31.25e-6f;  // 31.25 us control period (32 kHz)
     const float load_before = 0.05f;      // N*m
     const float load_after  = 0.15f;      // N*m, from LOAD_STEP
-    const float i_max       = 15.0f;      // A (current limit)
+    const float i_max       = 20.0f;      // A (current limit)
     const float w_ref       = 500.0f;     // Electrical rad/s for joint 0
     const uint64_t deadline_ticks = (uint64_t)(COUNTS_PER_SECOND * 31.25e-6);
     const double   ticks_to_us    = 1e6 / (double)COUNTS_PER_SECOND;
@@ -73,10 +73,10 @@ int main(void) {
 
     // Cost function weights (same as the PYNQ closed loop)
     float w[N_W];
-    w[W_KW12]  = 1.0f;
-    w[W_KW3]   = 5.0f;
-    w[W_KID]   = 10.0f;
-    w[W_KSW]   = 2.0f;
+    w[W_KW12]  = 1.0f / 0.64f;
+    w[W_KW3]   = 3.0 / 0.64f;
+    w[W_KID]   = 5.0f;
+    w[W_KSW]   = 0.0f;
     w[W_IDREF] = 0.0f;
 
     // 3. Load weights and initial state. 0 words written = wrong IP size.
@@ -99,7 +99,7 @@ int main(void) {
 
         for (int j = 0; j < n; j++) {
             motors[j] = initialize_motor();
-            build_mpc_params(&mp, Ts, load_before, i_max, par[j]);
+            build_mpc_params(&mp, Ts, 0.0f, i_max, par[j]);
         }
         if (XFcs_mpc_Write_par_Words(&mpc, 0, (uint32_t *)par, n * N_PAR) != (uint32_t)(n * N_PAR)) {
             printf("ERROR: parameter write rejected. Is this the 8-joint IP?\r\n");

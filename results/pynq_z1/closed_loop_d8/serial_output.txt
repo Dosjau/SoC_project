@@ -6,79 +6,79 @@ Bare-metal closed loop, Ts = 31.25 us, 10000 steps per run
 
   command delay: avg 11.38 us, max 11.45 us, missed 0 of 9800
 
-  full loop:     avg 11.95 us, max 12.05 us, missed 0 of 9800
+  full loop:     avg 11.96 us, max 12.05 us, missed 0 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
 
 
 === 2 joint(s) ===
 
-  command delay: avg 12.78 us, max 12.87 us, missed 0 of 9800
+  command delay: avg 12.78 us, max 12.89 us, missed 0 of 9800
 
   full loop:     avg 13.89 us, max 14.03 us, missed 0 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
 
 
 === 3 joint(s) ===
 
-  command delay: avg 14.39 us, max 14.55 us, missed 0 of 9800
+  command delay: avg 14.39 us, max 14.52 us, missed 0 of 9800
 
-  full loop:     avg 16.05 us, max 16.31 us, missed 0 of 9800
+  full loop:     avg 16.05 us, max 16.26 us, missed 0 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
 
 
 === 4 joint(s) ===
 
-  command delay: avg 15.80 us, max 15.96 us, missed 0 of 9800
+  command delay: avg 15.79 us, max 15.95 us, missed 0 of 9800
 
-  full loop:     avg 18.00 us, max 18.29 us, missed 0 of 9800
+  full loop:     avg 17.99 us, max 18.29 us, missed 0 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
-      3  380.0 |                          6.82       8.64      26.19 |          14.79   4.56
+      3  380.0 |                          7.23      10.36      20.15 |          15.06   3.94
 
 
 
 === 5 joint(s) ===
 
-  command delay: avg 26.51 us, max 26.68 us, missed 0 of 9800
+  command delay: avg 26.51 us, max 26.69 us, missed 0 of 9800
 
-  full loop:     avg 29.26 us, max 29.54 us, missed 0 of 9800
+  full loop:     avg 29.26 us, max 29.55 us, missed 0 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
-      3  380.0 |                          6.82       8.64      26.19 |          14.79   4.56
+      3  380.0 |                          7.23      10.36      20.15 |          15.06   3.94
 
-      4  340.0 |                          6.28       8.63      28.55 |          13.59   4.93
+      4  340.0 |                          6.72       9.85      21.04 |          13.58   3.91
 
 
 
@@ -86,45 +86,45 @@ Bare-metal closed loop, Ts = 31.25 us, 10000 steps per run
 
   command delay: avg 28.08 us, max 28.26 us, missed 0 of 9800
 
-  full loop:     avg 31.37 us, max 31.70 us, missed 8289 of 9800
+  full loop:     avg 31.37 us, max 31.69 us, missed 8604 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
-      3  380.0 |                          6.82       8.64      26.19 |          14.79   4.56
+      3  380.0 |                          7.23      10.36      20.15 |          15.06   3.94
 
-      4  340.0 |                          6.28       8.63      28.55 |          13.59   4.93
+      4  340.0 |                          6.72       9.85      21.04 |          13.58   3.91
 
-      5  300.0 |                          6.46       9.10      29.46 |          13.42   4.71
+      5  300.0 |                          7.17       9.85      19.74 |          13.59   3.80
 
 
 
 === 7 joint(s) ===
 
-  command delay: avg 29.48 us, max 29.68 us, missed 0 of 9800
+  command delay: avg 29.48 us, max 29.67 us, missed 0 of 9800
 
-  full loop:     avg 33.31 us, max 33.66 us, missed 9800 of 9800
+  full loop:     avg 33.31 us, max 33.67 us, missed 9800 of 9800
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
-      3  380.0 |                          6.82       8.64      26.19 |          14.79   4.56
+      3  380.0 |                          7.23      10.36      20.15 |          15.06   3.94
 
-      4  340.0 |                          6.28       8.63      28.55 |          13.59   4.93
+      4  340.0 |                          6.72       9.85      21.04 |          13.58   3.91
 
-      5  300.0 |                          6.46       9.10      29.46 |          13.42   4.71
+      5  300.0 |                          7.17       9.85      19.74 |          13.59   3.80
 
-      6  260.0 |                          6.37       8.98      28.39 |          12.05   5.11
+      6  260.0 |                          7.43       9.89      23.61 |          12.06   3.91
 
 
 
@@ -136,21 +136,21 @@ Bare-metal closed loop, Ts = 31.25 us, 10000 steps per run
 
   joint target | speed error rad/s: RMS before, RMS after, max after | peak A: before, after
 
-      0  500.0 |                          6.97       8.91      24.43 |          14.78   4.31
+      0  500.0 |                          7.13      10.88      22.97 |          16.49   3.96
 
-      1  460.0 |                          6.58       9.04      27.83 |          14.78   4.93
+      1  460.0 |                          7.64      10.71      29.22 |          16.49   4.63
 
-      2  420.0 |                          6.37       8.96      29.60 |          14.78   5.15
+      2  420.0 |                          7.25      10.47      20.71 |          15.06   3.82
 
-      3  380.0 |                          6.82       8.64      26.19 |          14.79   4.56
+      3  380.0 |                          7.23      10.36      20.15 |          15.06   3.94
 
-      4  340.0 |                          6.28       8.63      28.55 |          13.59   4.93
+      4  340.0 |                          6.72       9.85      21.04 |          13.58   3.91
 
-      5  300.0 |                          6.46       9.10      29.46 |          13.42   4.71
+      5  300.0 |                          7.17       9.85      19.74 |          13.59   3.80
 
-      6  260.0 |                          6.37       8.98      28.39 |          12.05   5.11
+      6  260.0 |                          7.43       9.89      23.61 |          12.06   3.91
 
-      7  220.0 |                          6.52       8.76      28.91 |          12.05   4.99
+      7  220.0 |                          7.55      10.02      21.17 |          12.06   4.08
 
 
 
