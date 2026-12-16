@@ -1,3 +1,10 @@
 /build/
 /p2-local.tcl
 /vitis_hls.log
+/pynq/closed_loop_d8/*.o
+/pynq/closed_loop_d8/libcl.so
+/pynq/closed_loop_d8/cl_bench
+/pynq/closed_loop_d8/timing_*.csv
+/arm/arch_a_test/build_sweep/
+/arm/arch_a_test/bench_a
+__pycache__/

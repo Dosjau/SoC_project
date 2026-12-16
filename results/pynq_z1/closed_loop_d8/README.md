@@ -21,8 +21,9 @@ At 8 joints the slowest command took 31.13 µs, so the margin is only 0.12 µs.
 | `main.c` | Test program |
 | `fcs_mpc_axi_lite_D8.xsa` | Hardware platform with the D8 IP |
 | `serial_output.txt` | Unedited output of the run reported here |
+| [timing.csv](timing.csv) | Eight summary rows transcribed from this log and checked by [verify_submission.py](../../../scripts/verify_submission.py) |
 
-The program also needs the motor model, `motor.c` and `motor.h`, from `arm/` in this repo.
+The program also needs the [motor model](../../../arm/) from this repository. Even Malvik Fjeldstad recorded this run after updating the weights. The separate [Linux harness](../../../pynq/closed_loop_d8/) uses a different load profile, weights, current threshold and integration interval. The standalone command timer ends after reading the indices. It excludes cost readback.
 
 ## What is tested
 

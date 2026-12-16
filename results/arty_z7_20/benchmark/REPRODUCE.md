@@ -52,7 +52,7 @@ try {
 
 Use a fresh build directory for each variant and repeat with `$arch = 'C'`.
 For D, set `$arch = 'D'` and replace `$zip` with the D package from the
-[HLS export instructions](../../../README.md#export-ip-for-b-c-and-d).
+[HLS export instructions](../../../docs/BUILD.md#vitis-hls-and-vivado).
 Vivado writes `overlay/fcs_arty_<arch>.bit`, the matching HWH and the
 routed reports under the build directory. Check setup and hold slack
 and confirm the AXI-Lite base address is `0x40000000` in the HWH.

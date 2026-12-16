@@ -1,8 +1,10 @@
 # FCS-MPC Accelerator for Multi-Motor Control
 
+This report is the pre-feedback snapshot. The later [standalone closed-loop results](../../results/pynq_z1/closed_loop_d8/) include the plant update on the ARM processor. Dayana's revised report is a separate course deliverable. See the [combined project guide](../../README.md) for all contributions.
+
 ECE4810J · Group 4 · Fall 2026 · Arty Z7-20
 
-[Full report (PDF)](Group_4_FCS_MPC_report.pdf) · [Editable report (Word)](Group_4_FCS_MPC_report.docx) · [Figures and project evidence (ZIP)](Group_4_figures_and_evidence.zip) · [D8 optimization](optimization/)
+[Archived PDF](https://github.com/Dosjau/SoC_project/blob/f8f8b4ee12763efc4181b6138d6910f6724caf5e/report/final/Group_4_FCS_MPC_report.pdf) · [Archived Word file](https://github.com/Dosjau/SoC_project/blob/f8f8b4ee12763efc4181b6138d6910f6724caf5e/report/final/Group_4_FCS_MPC_report.docx) · [Original evidence bundle](https://github.com/Dosjau/SoC_project/blob/f8f8b4ee12763efc4181b6138d6910f6724caf5e/report/final/Group_4_figures_and_evidence.zip) · [D8 optimization](optimization/)
 
 Four parallel search units processed eight joints in two batches. The original D8 mixed-input replay completed all 320 steps within 31.25 µs, with a maximum of 30.680 µs. The interval includes AXI-Lite transfers, computation and readback. A closed-loop plant update remains outside this measurement.
 
@@ -16,4 +18,4 @@ Four parallel search units processed eight joints in two batches. The original D
 
 The 5,461-slot design used a separate bitstream and host. Its median full call took 20.323 **ms**. Eight is the largest demonstrated joint count within one 31.25 **µs** period on bare-metal D8.
 
-[SHA-256 checksums](SHA256SUMS.txt) cover all eight downloadable documents and archives in this folder and its optimization subfolder.
+[Original report checksums](https://github.com/Dosjau/SoC_project/blob/f8f8b4ee12763efc4181b6138d6910f6724caf5e/report/final/SHA256SUMS.txt) cover the eight documents and archives in the original snapshot. The code ZIP has a separate checksum manifest at its root.
