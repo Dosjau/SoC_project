@@ -23,8 +23,8 @@ The two boards use different benchmark programs. Neither test includes real sens
 |---|---|
 | Dayana Khegay | [Simulink plant and reference controller](Simulink_model/), motor parameters, [Maxon reference data](traces/) and final report revision |
 | Eskil Troneng | [C motor model](arm/) including inverter voltage mapping, current, speed and rotor angle updates |
-| Even Malvik Fjeldstad | [Architecture A benchmarking](arm/arch_a_test/), ARM scaling measurements, [Linux feedback harness](pynq/closed_loop_d8/) and [standalone PYNQ-Z1 test and capture](results/pynq_z1/closed_loop_d8/) |
-| Anastasiia Ianke | [HLS kernels and AXI-Lite IP](hls/), [Arty integration and timing](results/arty_z7_20/), independent-state tests, capacity study, [D8 operator and loop optimizations](report/final/optimization/) and initial technical report |
+| Even Malvik Fjeldstad | [Architecture A benchmarking](arm/arch_a_test/), ARM scaling measurements, [Linux closed-loop implementation](pynq/closed_loop_d8/) and [bare-metal closed-loop testing on PYNQ-Z1](results/pynq_z1/closed_loop_d8/) |
+| Anastasiia Ianke | [HLS kernels and AXI-Lite IP](hls/), [Arty integration and timing](results/arty_z7_20/), independent-state tests, capacity study, [D8 DSP reduction and paired candidate scoring in LEVEL3](report/final/optimization/) and initial technical report |
 
 ## Run the checks without a board
 
@@ -57,9 +57,3 @@ The [1–32 joint sweep](results/arty_z7_20/benchmark/scaling/arty/) uses a seco
 ## Optimization decisions
 
 The single-joint pipeline reduced simulated latency from 1,236 to 618 cycles. In D8, mapping floating-point addition to logic reduced routed DSP usage from 140 to 68 and increased LUT usage from 38,206 to 41,728. The least margin observed on D8-fabric was 19 ns. The paired LEVEL3 design at II = 1 exceeded LUT capacity. Its compact II = 2 variant matched the control's median step time, so the standard D8 implementation remains the default. See the [measurements, diffs and placement maps](report/final/optimization/).
-
-## Submission and provenance
-
-The [submission instructions](submission/README.md) describe the source archive, file inventory and validation. The repository retains the [earlier report snapshot](https://github.com/Dosjau/SoC_project/tree/f8f8b4ee12763efc4181b6138d6910f6724caf5e/report/final) and [defence materials](https://github.com/Dosjau/SoC_project/tree/1c2289dbf68614ec346d6e65b4ae9b6b193a7feb/report/defence) for provenance. Those documents predate the final PYNQ-Z1 run. The report revised by Dayana is a separate deliverable.
-
-Team files record assistance from Claude and Gemini in the ARM and closed-loop work. OpenAI ChatGPT/Codex assisted with HLS C++ development, optimization changes, test and build scripts, measurement analysis, figures, documentation and integration. See the [project references](report/related_work.md) and source comments for attribution.
