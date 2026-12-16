@@ -9,7 +9,7 @@ int main() {
     float time_step = 1.0f / 32000.0f;
     uint8_t control_signal = 6; 
     
-    int i;
+    int i = 0;
     while (i < 5){
         calculate_voltages(&motor_1, &motor_1_parameters, control_signal, &voltage_d, &voltage_q);
         motor_step(&motor_1, &motor_1_parameters, voltage_d, voltage_q, load_torque, time_step);
